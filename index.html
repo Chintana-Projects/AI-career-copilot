@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#151515">
+<meta name="description" content="CareerPilot AI — intelligent resume and career analysis.">
+<title>CareerPilot AI — Career Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#171615;--sidebar:#201d1a;--surface:#25211e;--surface-2:#2d2824;--surface-3:#39312b;--input:#1d1a18;--border:#443a33;--border-strong:#665244;--text:#fff8f2;--muted:#d1c4ba;--subtle:#a9978b;--accent:#ff8747;--accent-strong:#e96b2c;--accent-soft:rgba(255,135,71,.13);--green:#83c9a0;--red:#f08f89;--yellow:#e9c27b;--blue:#e9a77e;--shadow:0 12px 35px rgba(0,0,0,.18);--shadow-small:0 5px 18px rgba(0,0,0,.12);--radius:13px;--radius-small:9px}
+body.light{color-scheme:light;--bg:#f7f2ec;--sidebar:#fffdf9;--surface:#fff;--surface-2:#fbf4ed;--surface-3:#f0e5db;--input:#fffdf9;--border:#e8d9cc;--border-strong:#d5bba8;--text:#292019;--muted:#57483e;--subtle:#756256;--accent:#c95620;--accent-strong:#ae4315;--accent-soft:rgba(201,86,32,.1);--green:#28764d;--red:#b83c35;--yellow:#92600d;--blue:#a65c37;--shadow:0 9px 28px rgba(91,55,30,.07);--shadow-small:0 4px 15px rgba(91,55,30,.05)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;overflow-y:auto;background:var(--bg);color:var(--text);font:15px/1.65 'DM Sans',sans-serif;letter-spacing:.02px;transition:background .2s,color .2s}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}a{color:inherit;text-decoration:none}h1,h2,h3,h4,p{margin-top:0}h1{font-size:clamp(34px,3.2vw,46px);line-height:1.12;letter-spacing:-1.5px;font-weight:800}h2{font-size:25px;line-height:1.25;letter-spacing:-.65px;margin-bottom:6px}h3{font-size:16px;margin-bottom:8px}h1,h2,h3,h4{color:var(--text)}p{color:var(--muted)}.accent-text{color:var(--accent)}.eyebrow,.nav-label{font:500 11px 'DM Mono',monospace;letter-spacing:1.35px;color:var(--subtle);text-transform:uppercase}.mono{font-family:'DM Mono',monospace}
+.app{display:flex;min-height:100vh}.sidebar{width:254px;min-width:254px;height:100vh;position:sticky;top:0;background:var(--sidebar);border-right:1px solid var(--border);padding:25px 17px 18px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 32px;font-size:17px;font-weight:800;letter-spacing:-.65px}.brand-mark{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#ff9a5c,#e85d24);color:#26150d;font-size:22px;font-weight:800;box-shadow:0 5px 16px rgba(233,107,44,.18)}.brand-ai{color:var(--accent)}.nav-label{padding:0 12px 12px}.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid transparent;border-radius:8px;color:var(--muted);font-size:13px;font-weight:600;transition:.18s}.nav a:hover{color:var(--text);background:var(--surface-2)}.nav a.active{color:var(--accent);background:var(--accent-soft);border-color:rgba(244,123,53,.18)}.nav-icon{width:20px;text-align:center;font-size:17px}.sidebar-bottom{margin-top:auto;padding:15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}.status-line{display:flex;align-items:center;gap:8px;color:var(--green);font-size:12px;margin-top:9px}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}.sidebar-note{font-size:11px;color:var(--subtle);margin-top:5px}
+.main{flex:1;min-width:0;min-height:100vh}.topbar{height:66px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 36px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}.breadcrumb{font-size:13px;color:var(--subtle)}.breadcrumb strong{color:var(--text);font-weight:700}.top-actions{display:flex;align-items:center;gap:15px}.engine{color:var(--green);font:10px 'DM Mono',monospace;letter-spacing:.7px}.theme-toggle{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;font-weight:600;transition:.18s}.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}.avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid var(--border);color:var(--accent);font-size:11px;font-weight:800}.content{width:100%;max-width:1500px;margin:0 auto;padding:34px 42px 72px}.page{display:none;min-height:0;animation:appear .22s ease}.page.active{display:block}@keyframes appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.button-primary,.button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 17px;border-radius:8px;font-size:13px;font-weight:700;transition:.18s}.button-primary{background:var(--accent);border:1px solid var(--accent-strong);color:#26150d;font-weight:750}.button-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff;transform:translateY(-1px)}.button-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}.button-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.hero{position:relative;overflow:hidden;padding:38px 40px;border:1px solid var(--border);border-radius:16px;background:radial-gradient(ellipse at 88% 22%,rgba(255,135,71,.17),transparent 42%),linear-gradient(115deg,var(--surface),var(--surface-2));box-shadow:var(--shadow-small)}.hero-inner{position:relative;z-index:1;max-width:730px}.hero h1{margin:12px 0}.hero p{max-width:700px;font-size:14px;line-height:1.8;margin-bottom:0}.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}.section{margin-top:36px}.section-heading{margin-bottom:16px}.section-heading h2{font-size:22px;margin:6px 0 3px}.section-heading p{font-size:13px;margin:0}.feature-grid,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature-card{min-height:170px;padding:22px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-small);transition:.18s}.feature-card:hover{border-color:var(--border-strong);transform:translateY(-2px)}.feature-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:19px;margin-bottom:15px}.feature-card h3{font-size:15px;margin-bottom:7px}.feature-card p{font-size:13px;line-height:1.7;margin:0}.step-card{display:flex;gap:13px;min-height:88px;padding:17px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}.step-number{flex:0 0 32px;height:32px;border-radius:7px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:12px 'DM Mono',monospace}.step-card strong{font-size:13px}.step-card p{font-size:12px;line-height:1.6;margin:4px 0 0}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-small);overflow:hidden}.panel-head{padding:17px 20px;border-bottom:1px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-title{font-size:15px;font-weight:700}.panel-subtitle{font-size:12px;color:var(--muted);margin-top:3px}.panel-body{padding:20px}.input-number{color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);border-radius:5px;padding:5px 8px;font:10px 'DM Mono',monospace;white-space:nowrap}.page-header{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:22px}.page-header h2{margin-top:6px}.page-header p{font-size:13px;margin:5px 0 0}.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:10px}.field-hint{font:11px 'DM Mono',monospace;color:var(--subtle)}textarea{width:100%;min-height:305px;resize:vertical;padding:16px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:8px;outline:none;font-size:14px;line-height:1.75;transition:border .2s,box-shadow .2s}textarea::placeholder{color:var(--subtle);opacity:1}textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.input-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}.counter{font:11px 'DM Mono',monospace;color:var(--subtle)}.upload-label{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--border);border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer}.upload-label:hover{border-color:var(--accent)}#resumeFile{display:none}.file-status{font-size:11px;color:var(--muted);margin-top:9px;min-height:18px}.analyze-row{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:18px}.privacy{font-size:11px;color:var(--subtle)}.message{display:none;padding:12px 14px;border-radius:8px;margin-top:14px;font-size:12px}.message.error{display:block;color:var(--red);background:var(--accent-soft);border:1px solid var(--border)}.message.success{display:block;color:var(--green);background:var(--surface-2);border:1px solid var(--border)}.loading{display:none;margin-top:17px;padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:10px}.loading.active{display:block}.loading-line{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}.loading-line strong{color:var(--accent);font:10px 'DM Mono',monospace}.progress-track{height:5px;border-radius:20px;background:var(--surface-3);margin-top:13px;overflow:hidden}.progress-bar{height:100%;width:10%;background:var(--accent);transition:width .6s}
+.report-empty{padding:55px 20px;text-align:center}.report-empty .feature-icon{margin:0 auto 15px;width:48px;height:48px;font-size:22px}.report-empty p{max-width:460px;margin:8px auto 20px;font-size:13px}.report-summary-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:17px}.score-card{padding:25px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.score-ring{width:166px;height:166px;border-radius:50%;margin:17px auto;display:grid;place-items:center;position:relative;background:conic-gradient(var(--accent) 0deg,var(--border) 0deg)}.score-ring:before{content:"";position:absolute;inset:10px;background:var(--surface);border-radius:50%}.score-inner{position:relative;z-index:1}.score-number{font-size:46px;line-height:1.1;font-weight:800;letter-spacing:-2px;color:var(--text)}.score-outof{font:10px 'DM Mono',monospace;color:var(--subtle);margin-top:4px}.score-label{font-size:15px;font-weight:700}.score-note{font-size:11px;color:var(--muted);margin-top:4px}.summary-card{padding:26px;display:flex;flex-direction:column;justify-content:center}.card-title{font-size:15px;font-weight:700;margin-bottom:17px;display:flex;align-items:center;gap:9px}.card-title span{color:var(--accent);font-size:16px}.summary-card p{font-size:14px;line-height:1.8;white-space:pre-wrap;margin:0}.report-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:17px}.stat-card{position:relative;padding:19px 20px;background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:var(--shadow-small)}.stat-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}.stat-card strong{display:block;font-size:27px;line-height:1.25;letter-spacing:-.6px;color:var(--accent)}.stat-card span{font-size:12px;color:var(--muted)}.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}.report-card{padding:22px}.result-list{padding:0;margin:0;list-style:none;display:grid;gap:14px}.result-list li{display:flex;gap:10px;color:var(--muted);font-size:13px;line-height:1.7}.list-icon{color:var(--green);font-weight:800;flex:0 0 auto}.list-icon.warn{color:var(--accent)}.empty-state{font-size:12px;color:var(--muted);line-height:1.7}.keyword-wrap{display:flex;flex-wrap:wrap;gap:8px}.keyword{font-size:12px;padding:7px 11px;border-radius:7px;background:var(--accent-soft);border:1px solid var(--border);color:var(--text)}.requirement-intro{color:var(--muted);font-size:11px;line-height:1.65;margin:13px 0}.requirement-intro p{font-size:11px;margin:5px 0 0}.gap-action-list{display:grid;gap:8px;margin:10px 0 14px}.gap-action-list-inner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gap-action{padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);min-width:0}.gap-action strong{display:block;font-size:11px;margin-bottom:3px}.gap-action p{margin:0;color:var(--muted);font-size:10px;line-height:1.45}.gap-reminder{margin:9px 0 0;padding:9px 10px;border-left:2px solid var(--accent);background:var(--surface-2);color:var(--muted);font-size:10px;line-height:1.5}.coverage-block{margin-bottom:18px;padding:15px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px}.coverage-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.coverage-value{font-size:27px;font-weight:800;color:var(--accent);letter-spacing:-.7px}.coverage-label{color:var(--muted);font-size:11px}.coverage-track{height:7px;background:var(--surface-3);border-radius:20px;overflow:hidden;margin-top:11px}.coverage-fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .7s ease}.skill-section-title{font:500 10px 'DM Mono',monospace;letter-spacing:1.1px;text-transform:uppercase;color:var(--subtle);margin:17px 0 9px}.skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.skill-item{padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;min-width:0}.skill-name{font-size:12px;font-weight:700;overflow-wrap:anywhere}.skill-detail{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.6}.skill-item.matched{border-left:2px solid var(--green)}.skill-item.gap{border-left:2px solid var(--accent)}.priority{font:10px 'DM Mono',monospace;text-transform:uppercase;display:inline-block;margin-top:7px}.priority.high{color:var(--red)}.priority.medium{color:var(--yellow)}.priority.low{color:var(--green)}.disclaimer{font-size:11px;color:var(--subtle);margin-top:16px;line-height:1.7}.requirement-summary{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 13px}.requirement-count{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2);color:var(--muted);font-size:10px}.requirement-count strong{color:var(--text);font-size:12px}.requirement-list{display:grid;gap:9px}.requirement-item{padding:11px 12px;border:1px solid var(--border);border-left:3px solid var(--subtle);border-radius:8px;background:var(--surface-2)}.requirement-item.matched{border-left-color:var(--green)}.requirement-item.partial{border-left-color:var(--accent)}.requirement-item.not-found{border-left-color:var(--subtle)}.requirement-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.requirement-text{color:var(--text);font-size:11px;line-height:1.55;font-weight:650}.requirement-status{flex:0 0 auto;border-radius:20px;padding:4px 7px;font-size:9px;font-weight:700;white-space:nowrap}.requirement-status.matched{color:var(--green);background:rgba(91,184,139,.12)}.requirement-status.partial{color:var(--accent);background:var(--accent-soft)}.requirement-status.not-found{color:var(--muted);background:var(--surface)}.requirement-evidence{color:var(--muted);font-size:10px;line-height:1.6;margin-top:6px}.requirement-evidence strong{color:var(--subtle);font-weight:650}.requirement-method{color:var(--subtle);font-size:9px;line-height:1.5;margin-top:12px}.formula-note{font-size:10px;color:var(--subtle);line-height:1.6;margin-top:12px}
+.history-list{display:grid;gap:10px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 19px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-small);transition:.18s}.history-item:hover{border-color:var(--accent);transform:translateY(-1px)}.history-open{display:flex;align-items:center;gap:13px;min-width:0;flex:1;cursor:pointer}.history-icon{width:37px;height:37px;flex:0 0 37px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}.history-name{font-size:14px;font-weight:700}.history-date{font-size:11px;color:var(--subtle);margin-top:3px}.history-summary{font-size:12px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:650px}.history-score{font-size:19px;font-weight:800;color:var(--accent);white-space:nowrap}.history-score small{font-size:10px;color:var(--subtle);font-weight:500}.history-delete{border:0;background:transparent;color:var(--subtle);font-size:17px;padding:7px}.history-delete:hover{color:var(--red)}
+.interview-toolbar,.roadmap-overview{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:18px;padding:22px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}.interview-toolbar h3,.roadmap-overview h3{margin:5px 0;font-size:20px}.interview-toolbar p,.roadmap-overview p{margin:0;color:var(--muted);font-size:12px}.filter-pills{display:flex;gap:7px;flex-wrap:wrap}.filter-pill{border:1px solid var(--border);background:var(--surface-2);color:var(--muted);border-radius:999px;padding:8px 13px;font-size:11px}.filter-pill.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.interview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.interview-card{min-width:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:18px}.interview-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.interview-category{font:10px 'DM Mono',monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}.interview-question{font-size:14px;font-weight:700;line-height:1.55;margin:0 0 12px}.interview-hint{padding:12px;border-radius:9px;background:var(--surface-2);color:var(--muted);font-size:12px;line-height:1.65}.interview-hint strong{color:var(--text)}.interview-answer{margin-top:10px;padding:11px;border-left:2px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0}.interview-answer p{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}.interview-footnote{margin-top:16px;color:var(--subtle);font-size:11px;line-height:1.6}
+.planner-builder{display:grid;gap:18px;margin-bottom:18px}.planner-panel{padding:20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}.planner-panel h3{margin:0 0 6px;font-size:17px}.planner-panel>p{margin:0 0 15px;color:var(--muted);font-size:12px;line-height:1.6}.concept-category{border:1px solid var(--border);border-radius:12px;margin:10px 0;background:var(--surface-2);overflow:hidden}.concept-category summary{list-style:none;cursor:pointer;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:13px}.concept-category summary::-webkit-details-marker{display:none}.concept-category summary:after{content:'＋';color:var(--accent)}.concept-category[open] summary:after{content:'−'}.concept-category-body{padding:0 15px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.concept-category-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.concept-category-actions label{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);font-weight:500}.concept-option{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--text);line-height:1.4}.concept-option input,.daily-task input{accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto;margin:1px 0}.planner-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.planner-controls label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.planner-controls input,.planner-controls select{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit}.planner-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}.selected-count{font:12px 'DM Mono',monospace;color:var(--accent)}.planner-message{font-size:11px;color:var(--muted);margin-top:10px;min-height:16px}.planner-progress-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.planner-stat{padding:12px;border-radius:10px;background:var(--surface-2)}.planner-stat strong{display:block;font-size:20px}.planner-stat span{font-size:10px;color:var(--muted)}.roadmap-progress{width:min(260px,40%);text-align:right}.roadmap-progress strong{font-size:25px;color:var(--accent)}.roadmap-progress .coverage-track{margin-top:9px}.planner-timeline{display:grid;gap:12px}.planner-day-expandable{display:block;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}.planner-day-summary{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;list-style:none}.planner-day-summary::-webkit-details-marker{display:none}.planner-day-marker{width:34px;height:34px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font:11px 'DM Mono',monospace;border:1px solid var(--border)}.planner-day-summary-copy{display:grid;gap:4px;flex:1;min-width:0}.planner-day-summary-copy strong{font-size:12px;line-height:1.4}.planner-day-summary-copy small{font-size:10px;color:var(--muted)}.planner-day-expandable[open] .planner-day-summary{border-bottom:1px solid var(--border)}.planner-day-card{padding:12px 16px}.planner-day-card.done{border:0}.daily-tasks{display:grid;gap:9px;margin:0}.daily-task{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;padding:5px 0}.daily-task span{min-width:0}.daily-task.done span{text-decoration:line-through;color:var(--muted)}.daily-task small{display:block;color:var(--subtle);font-size:10px;margin-top:3px}.planner-day-summary .requirement-status{font-size:9px}.planner-day-summary .requirement-status.upcoming{color:var(--blue);background:var(--accent-soft)}.planner-day-summary .requirement-status.today{color:var(--yellow);background:rgba(233,194,123,.12)}.planner-day-summary .requirement-status.missed{color:var(--red);background:rgba(240,143,137,.12)}.planner-note{font-size:10px;color:var(--subtle);line-height:1.6;margin-top:14px}.footer{padding:20px 42px;border-top:1px solid var(--border);color:var(--subtle);font:10px 'DM Mono',monospace;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+body.light .hero{background:radial-gradient(ellipse at 88% 22%,rgba(217,95,32,.13),transparent 42%),linear-gradient(120deg,#fff,#f8ede2);border-color:#ebd5c4}body.light .panel-head{background:#fcf7f1}body.light .sidebar-bottom{background:#fbf3eb}body.light .upload-label{background:#fff0e5;color:#a94318;border-color:#ebcbb7}body.light .nav a.active,body.light .nav a:hover{color:#a94318;background:#fff0e5;border-color:#f0d1bd}body.light .keyword{color:#813b19;background:#fff2e9;border-color:#f0d5c4}body.light .button-primary{color:#fff}body.light .score-ring:before{background:#fff}body.light textarea{background:#fffdf9}body.light .brand-mark{color:#26150d}
+@media(max-width:1100px){.content{padding:30px 26px 60px}.footer{padding-left:26px;padding-right:26px}.sidebar{width:225px;min-width:225px}.topbar{padding:0 25px}}
+@media(max-width:850px){.input-grid,.report-grid{grid-template-columns:1fr}.report-summary-grid{grid-template-columns:1fr}.score-card{padding:20px}.feature-grid,.steps{grid-template-columns:1fr 1fr}.interview-toolbar,.roadmap-overview{align-items:flex-start;flex-direction:column}.interview-grid{grid-template-columns:1fr}.roadmap-progress{width:100%;text-align:left}}
+@media(max-width:650px){.app{display:block}.sidebar{position:relative;width:100%;min-width:0;height:auto;padding:11px 13px;border-right:0;border-bottom:1px solid var(--border)}.brand{padding:0 4px 11px;font-size:15px}.brand-mark{width:33px;height:33px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}.nav a{white-space:nowrap;padding:8px 10px;font-size:11px}.nav-icon{display:none}.topbar{height:54px;padding:0 14px}.top-actions{gap:8px}.engine{display:none}.theme-toggle{padding:7px 9px;font-size:10px}.avatar{width:30px;height:30px}.content{padding:20px 14px 44px}.hero{padding:26px 21px}.hero h1{font-size:32px}.feature-grid,.steps{grid-template-columns:1fr}.feature-card{min-height:0}.panel-body{padding:15px}textarea{min-height:250px}.report-stat-row{grid-template-columns:1fr 1fr}.skill-grid,.gap-action-list-inner,.concept-category-body,.planner-controls{grid-template-columns:1fr}.history-summary{max-width:200px}.history-item{gap:8px;padding:12px}.history-score{font-size:16px}.footer{padding:17px 14px;font-size:9px}.planner-progress-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.planner-day-summary{padding:11px 9px;gap:8px}.planner-day-summary-copy strong{font-size:11px}.planner-day-marker{width:27px;height:27px}.requirement-status{font-size:9px;padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:650px){
+  .career-improvement-tools,.career-goal-grid{grid-template-columns:1fr}
+  .roadmap-controls{align-items:flex-start}
+  .roadmap-actions{width:100%}
+  .roadmap-actions button{flex:1}
+  .roadmap-expand-hint{align-items:flex-start}
+  #roadmapList .planner-day-summary{position:relative}
+  #roadmapList .requirement-status{margin-left:auto}
+  #roadmapList .planner-day-expand-chevron{flex-basis:24px;width:24px;height:24px}
+}
+
+.report-meta-row{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.report-meta-row .field-hint{font-size:10px}
+@media(max-width:600px){.report-meta-row{justify-content:flex-start}}
+
+/* Roadmap task rows: use a separate row container and associated label.
+   Scoped to #roadmapList so generic label/span rules elsewhere cannot interfere. */
+#roadmapList .daily-tasks {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#roadmapList .daily-task {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding: 7px 0 !important;
+  white-space: normal !important;
+}
+#roadmapList .daily-task > input[type="checkbox"] {
+  display: block !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  height: 16px !important;
+  margin: 2px 0 0 !important;
+}
+#roadmapList .daily-task > label.daily-task-copy {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  writing-mode: horizontal-tb !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  cursor: pointer;
+}
+#roadmapList .daily-task-title,
+#roadmapList .daily-task-description,
+#roadmapList .daily-task-time {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+  writing-mode: horizontal-tb !important;
+}
+#roadmapList .daily-task-title {
+  margin: 0 0 3px !important;
+  color: var(--text) !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  font-weight: 700 !important;
+}
+#roadmapList .daily-task-description {
+  color: var(--muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+#roadmapList .daily-task-time {
+  color: var(--subtle) !important;
+  font-size: 10px !important;
+  line-height: 1.45 !important;
+  margin-top: 4px !important;
+}
+#roadmapList .daily-task.done .daily-task-title,
+#roadmapList .daily-task.done .daily-task-description {
+  text-decoration: line-through;
+  color: var(--muted) !important;
+}
+#roadmapList .planner-day-card,
+#roadmapList .planner-day-expandable,
+#roadmapList .planner-timeline {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.roadmap-expand-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.roadmap-expand-hint strong {
+  color: var(--text);
+}
+.career-improvement-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.career-tool-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+.career-tool-card h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.score-breakdown {
+  display: grid;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.score-breakdown strong {
+  color: var(--text);
+}
+.resume-bullet-list {
+  display: grid;
+  gap: 8px;
+}
+.resume-bullet-example {
+  padding: 9px 10px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 8px 8px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.resume-bullet-example strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.roadmap-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.roadmap-filter-pills {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.roadmap-filter-pills .filter-pill {
+  cursor: pointer;
+}
+.roadmap-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.career-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 2px;
+}
+.career-goal-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text);
+}
+.career-goal-option input {
+  accent-color: var(--accent);
+  margin-top: 2px;
+}
+#roadmapList .planner-day-summary {
+  transition: background .18s ease, border-color .18s ease;
+}
+#roadmapList .planner-day-expandable:not([open]) .planner-day-summary {
+  background: linear-gradient(90deg, var(--accent-soft), transparent 72%);
+}
+#roadmapList .planner-day-summary:hover,
+#roadmapList .planner-day-summary:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+#roadmapList .planner-day-expand-chevron {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--accent);
+  background: var(--surface-2);
+  font-size: 16px;
+  transition: transform .18s ease, background .18s ease;
+}
+#roadmapList .planner-day-expandable[open] .planner-day-expand-chevron {
+  transform: rotate(180deg);
+  background: var(--accent-soft);
+}
+@media print {
+  .sidebar,.topbar,.roadmap-controls,.roadmap-expand-hint,.roadmap-overview,#regenerateRoadmapBtn,.footer{display:none!important}
+  .main{margin:0!important}.content{max-width:none!important;padding:0!important}
+  .planner-day-expandable{break-inside:avoid}
+  .planner-day-expandable:not([open]) .planner-day-card{display:none}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">✳</div><div>CareerPilot <span class="brand-ai">AI</span></div></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#overview" data-page="overview" class="active"><span class="nav-icon">⌂</span> Overview</a>
+      <a href="#analyzer" data-page="analyzer"><span class="nav-icon">⌘</span> Resume analysis</a>
+      <a href="#report" data-page="report"><span class="nav-icon">◇</span> Intelligence report</a>
+      <a href="#interview" data-page="interview"><span class="nav-icon">✦</span> Interview studio</a>
+      <a href="#roadmap" data-page="roadmap"><span class="nav-icon">↗</span> Career roadmap</a>
+      <a href="#history" data-page="history"><span class="nav-icon">◷</span> Analysis history</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="nav-label" style="padding:0">System status</div><div class="status-line"><span class="status-dot"></span> All systems operational</div><div class="sidebar-note">Gemini intelligence engine</div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="breadcrumb">CareerPilot / <strong id="breadcrumb">Overview</strong></div><div class="top-actions"><div class="engine">● &nbsp;AI ENGINE ACTIVE</div><button class="theme-toggle" id="themeToggle" type="button">☼ Light mode</button><div class="avatar">CP</div></div></header>
+    <div class="content">
+      <section class="page active" id="page-overview">
+        <div class="hero"><div class="hero-inner"><div class="eyebrow">Career intelligence platform / 01</div><h1>Make your next career move<br><span class="accent-text">with clarity.</span></h1><p>Understand how your resume aligns with your target opportunities. CareerPilot AI transforms job requirements into structured insights, identifies skill gaps and helps you plan your next career move.</p><div class="hero-actions"><button class="button-primary" onclick="navigate('analyzer')">Start resume analysis →</button><button class="button-secondary" onclick="navigate('history')">View previous reports</button></div></div></div>
+        <div class="section"><div class="section-heading"><div class="eyebrow">Platform capabilities</div><h2>Career insights, beyond the score.</h2><p>Explore the factors that shape your application.</p></div><div class="feature-grid"><article class="feature-card"><div class="feature-icon">◎</div><h3>ATS compatibility</h3><p>Evaluate the estimated alignment between your resume and the requirements of a target role.</p></article><article class="feature-card"><div class="feature-icon">⌕</div><h3>Skill intelligence</h3><p>Identify matched capabilities, missing keywords and areas that may need further development.</p></article><article class="feature-card"><div class="feature-icon">↗</div><h3>Actionable direction</h3><p>Turn your evaluation into practical steps to strengthen your future applications.</p></article></div></div>
+        <div class="section"><div class="section-heading"><div class="eyebrow">Getting started</div><h2>Three steps to better career clarity.</h2></div><div class="steps"><div class="step-card"><div class="step-number">01</div><div><strong>Provide your resume</strong><p>Paste your resume or upload a PDF file.</p></div></div><div class="step-card"><div class="step-number">02</div><div><strong>Select a target role</strong><p>Provide the job description you want to pursue.</p></div></div><div class="step-card"><div class="step-number">03</div><div><strong>Explore your intelligence report</strong><p>Review your score, skills and recommendations, then prepare for interviews and build a focused learning roadmap.</p></div></div></div></div>
+      </section>
+      <section class="page" id="page-analyzer">
+        <div class="page-header"><div><div class="eyebrow">Analysis workspace / 01</div><h2>Resume analysis</h2><p>Provide your candidate information and target job description.</p></div><span class="input-number">GEMINI POWERED</span></div>
+        <div class="input-grid">
+          <article class="panel"><div class="panel-head"><div><div class="panel-title">Candidate resume</div><div class="panel-subtitle">Experience, skills and qualifications</div></div><span class="input-number">INPUT 01</span></div><div class="panel-body"><label class="field-label" for="resume">RESUME CONTENT <span class="field-hint">PDF OR TEXT</span></label><textarea id="resume" maxlength="20000" placeholder="Paste your complete resume here...&#10;&#10;Include:&#10;• Education and qualifications&#10;• Technical skills and tools&#10;• Projects and achievements&#10;• Internships and experience&#10;&#10;Or upload your PDF below."></textarea><div class="input-footer"><label class="upload-label" for="resumeFile">↑ Upload PDF resume</label><span class="counter" id="resumeCount">0 / 20,000</span></div><input type="file" id="resumeFile" accept=".pdf,application/pdf"><div class="file-status" id="fileStatus" aria-live="polite"></div></div></article>
+          <article class="panel"><div class="panel-head"><div><div class="panel-title">Target job description</div><div class="panel-subtitle">The opportunity you want to pursue</div></div><span class="input-number">INPUT 02</span></div><div class="panel-body"><label class="field-label" for="jobDesc">JOB DESCRIPTION <span class="field-hint">REQUIRED</span></label><textarea id="jobDesc" maxlength="20000" placeholder="Paste the complete job description here...&#10;&#10;Include:&#10;• Job title and responsibilities&#10;• Required technical skills&#10;• Preferred qualifications&#10;• Experience requirements&#10;• Tools and technologies"></textarea><div class="input-footer"><span class="field-hint">A complete job listing gives better context.</span><span class="counter" id="jobCount">0 / 20,000</span></div></div></article>
+        </div>
+        <div class="analyze-row"><div class="privacy">Your original resume and job description are not saved in analysis history.</div><button class="button-primary" id="analyzeBtn" type="button">Analyze career profile →</button></div><div id="message" class="message" role="status" aria-live="polite"></div>
+        <div class="loading" id="loading"><div class="loading-line"><span id="loadingText">Preparing your analysis...</span><strong>GEMINI AI</strong></div><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div></div>
+      </section>
+      <section class="page" id="page-report">
+        <div class="page-header"><div><div class="eyebrow">Career intelligence / 02</div><h2>Intelligence report</h2><p>Your resume evaluation and recommendations in one place.</p></div><button class="button-secondary" id="downloadBtn" type="button" disabled>↓ Download report</button></div>
+        <div id="reportEmpty" class="panel report-empty"><div class="feature-icon">◇</div><h2>No report generated yet</h2><p>Start a resume analysis to generate your intelligence report. Your completed results will appear here.</p><button class="button-primary" onclick="navigate('analyzer')">Go to resume analysis →</button></div>
+        <div id="reportContent" style="display:none">
+          <div class="report-meta-row"><span class="input-number" id="promptVersionBadge">PROMPT VERSION · NOT RECORDED</span><span class="field-hint" id="modelUsedBadge">Model information not recorded</span></div>
+          <div class="report-summary-grid"><article class="panel score-card"><div class="eyebrow">ATS compatibility</div><div class="score-ring" id="scoreRing"><div class="score-inner"><div class="score-number" id="scoreNumber">0</div><div class="score-outof">OUT OF 100</div></div></div><div class="score-label" id="scoreLabel">Analysis complete</div><div class="score-note">75% requirement evidence · 25% resume completeness</div></article><article class="panel summary-card"><div class="card-title"><span>✦</span> Executive assessment</div><p id="summaryText"></p></article></div>
+          <div class="report-stat-row"><div class="stat-card"><strong id="strengthCount">0</strong><span>Identified strengths</span></div><div class="stat-card"><strong id="keywordCount">0</strong><span>Missing keywords</span></div><div class="stat-card"><strong id="improvementCount">0</strong><span>Improvement actions</span></div></div>
+          <div class="career-improvement-tools">
+            <article class="career-tool-card"><h4>How your score is calculated</h4><div class="score-breakdown" id="scoreBreakdown"></div></article>
+            <article class="career-tool-card"><h4>Honest resume-bullet examples</h4><div class="resume-bullet-list" id="resumeBulletExamples"></div></article>
+          </div>
+          <div class="report-grid">
+            <article class="panel report-card"><div class="card-title"><span>✓</span> Your strengths</div><ul class="result-list" id="strengthsList"></ul></article>
+            <article class="panel report-card"><div class="card-title"><span>↗</span> Recommended improvements</div><ul class="result-list" id="improvementsList"></ul></article>
+            <article class="panel report-card"><div class="card-title"><span>⌕</span> Missing keywords</div><div class="keyword-wrap" id="keywordsList"></div><div class="requirement-intro"><strong>How to close these gaps</strong><p>Use the suggested next steps to turn each missing keyword into a genuine skill. Add it to your resume only after you have learned or practised it.</p></div><div id="keywordGapActions" class="gap-action-list"></div><div class="requirement-intro">Each requirement is checked against evidence in the submitted resume. A text match is not proof of proficiency.</div><div id="requirementMatchContent" class="requirement-match-content">Requirement comparison will appear after analysis.</div></article>
+            <article class="panel report-card"><div class="card-title"><span>◎</span> Skill-gap intelligence</div><div id="skillGapContent" class="empty-state">Detailed skill-gap information will appear after analysis.</div></article>
+          </div>
+          <div class="disclaimer" id="reportDisclaimer">ATS compatibility formula: 75% requirement evidence + 25% resume completeness. Skill coverage formula: matched requirements count as 1, partially matched as 0.5, and not-found as 0. These are CareerPilot estimates, not an employer ATS score. A text match is not proof of proficiency.</div>
+        </div>
+      </section>
+      <section class="page" id="page-interview">
+        <div class="page-header"><div><div class="eyebrow">Career preparation / 04</div><h2>Interview preparation studio</h2><p>Practice questions grounded in your target role and the projects in your resume.</p></div><span class="input-number">ROLE-BASED PRACTICE</span></div>
+        <div id="interviewEmpty" class="panel report-empty"><div class="feature-icon">✦</div><h2>Your practice set is waiting</h2><p>Complete a resume analysis first. CareerPilot will build a focused question set from the job description and resume evidence.</p><button class="button-primary" onclick="navigate('analyzer')">Start resume analysis →</button></div>
+        <div id="interviewContent" style="display:none"><div class="interview-toolbar"><div><div class="eyebrow">YOUR PRACTICE SET</div><h3 id="interviewRole">Target role</h3><p id="interviewNote">15 distinct prompts · 5 technical · 5 project · 5 HR</p></div><div class="filter-pills" id="interviewFilters"><button type="button" class="filter-pill active" data-filter="all">All</button><button type="button" class="filter-pill" data-filter="technical">Technical</button><button type="button" class="filter-pill" data-filter="project">Projects</button><button type="button" class="filter-pill" data-filter="hr">HR</button></div></div><div class="interview-grid" id="interviewQuestions"></div><div class="interview-footnote">Use these prompts to practise in your own words. Suggested talking points are preparation guidance, not fabricated experience.</div></div>
+      </section>
+      <section class="page" id="page-roadmap">
+        <div class="page-header"><div><div class="eyebrow">Career development / 05</div><h2>Interview readiness planner</h2><p>Choose the concepts you want to study and build a day-by-day plan around your interview date.</p></div><span class="input-number">PERSONAL STUDY PLAN</span></div>
+        <div id="roadmapContent">
+          <div class="planner-builder" id="plannerBuilder">
+            <div class="planner-panel"><div class="eyebrow">STEP 01 · CONCEPT SELECTION</div><h3>Choose what you want to master.</h3><p>Select a goal and concepts. The goal adjusts the recommended starter topics, while your resume analysis can make recommendations more role-specific.</p><div class="career-goal-grid" id="careerGoalGrid"><label class="career-goal-option"><input type="radio" name="careerGoal" value="first-job" checked><span><strong>First job</strong><br>Build fundamentals and interview confidence.</span></label><label class="career-goal-option"><input type="radio" name="careerGoal" value="career-switch"><span><strong>Career switch</strong><br>Bridge your current experience to a new role.</span></label><label class="career-goal-option"><input type="radio" name="careerGoal" value="interview"><span><strong>Interview prep</strong><br>Revise key concepts and practise answers.</span></label></div><div class="planner-actions"><span class="selected-count" id="selectedConceptCount">0 / 25 selected</span><button type="button" class="button-secondary" id="recommendConceptsBtn">Select role-recommended topics</button></div><div id="conceptCategories"></div></div>
+            <div class="planner-panel"><div class="eyebrow">STEP 02 · SCHEDULE</div><h3>When is your interview?</h3><p>Your planned sessions will end on the last selected study day on or before the day before your interview. Rest days remain free.</p><div class="planner-controls"><label>Interview date<input type="date" id="plannerInterviewDate"></label><label>Daily study time<select id="plannerHours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option></select></label><label>Preparation level<select id="plannerLevel"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label><label>Study days per week<select id="plannerDays"><option value="7">Every day</option><option value="6">6 days</option><option value="5" selected>5 days</option></select></label></div><div class="planner-actions"><span class="field-hint" id="plannerDateHint">Choose your interview date to calculate available study days.</span><button type="button" class="button-primary" id="generateRoadmapBtn">Generate my roadmap →</button></div><div class="planner-message" id="plannerMessage" aria-live="polite"></div></div>
+          </div>
+          <div id="generatedRoadmap" style="display:none"><div class="roadmap-overview panel"><div><div class="eyebrow">YOUR PREPARATION PROGRESS</div><h3 id="roadmapProgressText">0 of 0 tasks completed</h3><p>Tick off each learning task as you complete it. Your progress is saved in this browser.</p><div class="planner-progress-grid"><div class="planner-stat"><strong id="roadmapDaysDone">0</strong><span>Days completed</span></div><div class="planner-stat"><strong id="roadmapTasksDone">0</strong><span>Tasks completed</span></div><div class="planner-stat"><strong id="roadmapDaysLeft">0</strong><span>Study sessions left</span></div></div></div><div class="roadmap-progress"><strong id="roadmapPercent">0%</strong><div class="coverage-track"><div class="coverage-fill" id="roadmapProgressBar" style="width:0%"></div></div></div></div><div class="planner-actions"><span class="field-hint" id="roadmapScheduleSummary"></span><button type="button" class="button-secondary" id="regenerateRoadmapBtn">Change plan</button></div><div class="roadmap-controls"><div class="roadmap-filter-pills" id="roadmapFilters"><button type="button" class="filter-pill active" data-roadmap-filter="all">All dates</button><button type="button" class="filter-pill" data-roadmap-filter="upcoming">Upcoming</button><button type="button" class="filter-pill" data-roadmap-filter="today">Today</button><button type="button" class="filter-pill" data-roadmap-filter="completed">Completed</button></div><div class="roadmap-actions"><button type="button" class="button-secondary" id="continueRoadmapBtn">Continue today</button><button type="button" class="button-secondary" id="exportRoadmapBtn">Export / print</button></div></div><div class="roadmap-expand-hint"><strong>How to use:</strong><span>Click a study date to expand it and view the subtopics and tasks for that day.</span></div><div class="planner-timeline" id="roadmapList"></div><div class="interview-footnote">This is a suggested preparation plan, not a certification or a guarantee of job readiness. Adjust the schedule to your availability and verify learning resources.</div></div>
+        </div>
+      </section>
+      <section class="page" id="page-history"><div class="page-header"><div><div class="eyebrow">Workspace records / 03</div><h2>Analysis history</h2><p>Revisit previous reports generated in this browser.</p></div><button class="button-secondary" id="clearHistoryBtn" type="button">Clear history</button></div><div id="historyList" class="history-list"></div></section>
+    </div>
+    <footer class="footer"><span>CAREERPILOT AI © 2026</span><span>Powered by Gemini · Career intelligence platform</span></footer>
+  </main>
+</div>
+<script>
+'use strict';
+
+/* =====================================================
+   01. SHARED HELPERS, NAVIGATION AND THEME
+===================================================== */
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const pageNames = {overview:'Overview',analyzer:'Resume analysis',report:'Intelligence report',interview:'Interview preparation studio',roadmap:'Career development roadmap',history:'Analysis history'};
+function navigate(page){if(!pageNames[page])page='overview';$$('.page').forEach(section=>section.classList.toggle('active',section.id==='page-'+page));$$('.nav a').forEach(link=>link.classList.toggle('active',link.dataset.page===page));$('#breadcrumb').textContent=pageNames[page];history.replaceState(null,'','#'+page);window.scrollTo({top:0,behavior:'smooth'});}
+$$('.nav a').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();navigate(link.dataset.page);}));
+const initialPage=location.hash.slice(1);if(pageNames[initialPage])navigate(initialPage);
+function safeStorageGet(key,fallback=null){try{const value=localStorage.getItem(key);return value===null?fallback:value;}catch{return fallback;}}
+function safeStorageSet(key,value){try{localStorage.setItem(key,value);return true;}catch(error){console.warn('Browser storage is unavailable:',error);return false;}}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));}
+function localDateKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
+function parseLocalDate(value){const [year,month,day]=String(value).split('-').map(Number);return new Date(year,month-1,day,12,0,0,0);}
+function addDays(date,amount){const next=new Date(date);next.setDate(next.getDate()+amount);return next;}
+function applyTheme(theme){const isLight=theme==='light';document.body.classList.toggle('light',isLight);$('#themeToggle').textContent=isLight?'☾ Dark mode':'☼ Light mode';$('meta[name="theme-color"]').content=isLight?'#f7f2ec':'#171615';safeStorageSet('careerPilotTheme',theme);}
+applyTheme(safeStorageGet('careerPilotTheme','dark'));$('#themeToggle').addEventListener('click',()=>applyTheme(document.body.classList.contains('light')?'dark':'light'));
+
+/* =====================================================
+   02. RESUME INPUTS AND PDF TEXT EXTRACTION
+===================================================== */
+const resumeInput=$('#resume'),jobInput=$('#jobDesc'),analyzeBtn=$('#analyzeBtn');
+function updateCounters(){$('#resumeCount').textContent=`${resumeInput.value.length.toLocaleString()} / 20,000`;$('#jobCount').textContent=`${jobInput.value.length.toLocaleString()} / 20,000`;}
+resumeInput.addEventListener('input',updateCounters);jobInput.addEventListener('input',updateCounters);
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+$('#resumeFile').addEventListener('change',async event=>{const file=event.target.files?.[0],status=$('#fileStatus');if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Please select a PDF file.';event.target.value='';return;}if(file.size>5*1024*1024){status.textContent='PDF must be smaller than 5 MB.';event.target.value='';return;}if(!window.pdfjsLib){status.textContent='PDF reader could not load. Please paste your resume text instead.';event.target.value='';return;}status.textContent='Extracting PDF text...';try{const buffer=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise;let extracted='';for(let page=1;page<=pdf.numPages;page++){const content=await pdf.getPage(page).then(p=>p.getTextContent());extracted+=content.items.map(item=>item.str+(item.hasEOL?'\n':' ')).join('').replace(/[ \t]+\n/g,'\n')+'\n';}if(extracted.trim().length<50)throw new Error('No readable text found. This may be a scanned PDF.');resumeInput.value=extracted.slice(0,20000);updateCounters();status.textContent=`✓ ${file.name} imported. You can edit the extracted text.`;}catch(error){status.textContent=error.message||'Unable to read this PDF.';}event.target.value='';});
+
+/* =====================================================
+   03. PRIVACY-SAFE RESUME EVIDENCE NORMALIZATION
+===================================================== */
+function redactPersonalInformation(text){
+  let value=String(text||'');
+  value=value.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[email redacted]');
+  value=value.replace(/(?:\+?\d[\d\s().-]{7,}\d)/g,'[phone redacted]');
+  value=value.replace(/(?:location|loc\s*ation|address)\s*[:|\-]\s*.*?(?=\b(?:objective|summary|education|skills|technical skills|projects|experience|certifications)\b|[\r\n]|$)/gi,'[location redacted] ');
+  const lines=value.split(/\r?\n/);
+  const safeLines=lines.filter(line=>!(/\[email redacted\]|\[phone redacted\]/i.test(line))&&!/^[\s]*(?:phone|mobile|email|e-mail|location|loc\s*ation|address|contact|linkedin|github)\s*[:|]/i.test(line));
+  return safeLines.map(line=>line.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n').trim();
+}
+function resumeText(){return resumeInput.value||'';}
+function normalizeText(value){return String(value||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9+# ]/g,' ').replace(/\s+/g,' ').trim();}
+function splitResumeEvidence(resume){const clean=redactPersonalInformation(resume);return clean.split(/\r?\n|(?<=[.!?])\s+/).map(line=>line.trim()).filter(line=>line.length>=12&&!/^\[?(?:email|phone) redacted\]?$/i.test(line));}
+const skillCatalog=[
+ {name:'Python',aliases:['python','python programming','python development'],category:'programming'},
+ {name:'Java',aliases:['java programming','java language','java'],category:'programming'},
+ {name:'SQL',aliases:['sql','mysql','mysql workbench','postgresql','sqlite','sql queries','database queries'],category:'database'},
+ {name:'DBMS',aliases:['dbms','database management system','database management'],category:'database'},
+ {name:'Machine Learning',aliases:['machine learning','artificial intelligence','ai/ml','aiml','ml algorithms','support vector machine','svm','decision tree','random forest','knn','classification model','regression model'],category:'ai'},
+ {name:'NumPy',aliases:['numpy'],category:'data'},
+ {name:'Pandas',aliases:['pandas'],category:'data'},
+ {name:'Scikit-learn',aliases:['scikit learn','scikit-learn','sklearn'],category:'ai'},
+ {name:'Matplotlib',aliases:['matplotlib'],category:'data'},
+ {name:'Power BI',aliases:['power bi','powerbi'],category:'data'},
+ {name:'Data Analysis',aliases:['data analysis','data analytics','exploratory data analysis','eda','data visualization','analyse datasets','analyze datasets','dataset analysis','dashboard'],category:'data'},
+ {name:'Data Cleaning',aliases:['data cleaning','data cleansing','clean data','clean datasets','clean and analyse datasets','clean and analyze datasets','cleaned dataset','cleaning data','missing values','data wrangling','data preprocessing','preprocessing'],category:'data'},
+ {name:'Model Evaluation',aliases:['model evaluation','evaluate model performance','model performance','evaluation metrics','accuracy','precision','recall','f1 score','confusion matrix','roc auc'],category:'ai'},
+ {name:'Data Structures and Algorithms',aliases:['data structures and algorithms','data structures','dsa','arrays','linked lists','hash maps','stacks','queues','trees','sorting algorithms','searching algorithms'],category:'programming'},
+ {name:'Git and GitHub',aliases:['git','github','version control','git repository','git workflow'],category:'tools'},
+ {name:'Deep Learning',aliases:['deep learning','neural network','cnn','rnn','tensorflow','pytorch'],category:'ai'},
+ {name:'NLP / Generative AI',aliases:['natural language processing','nlp','generative ai','large language model','llm','transformer','prompt engineering'],category:'ai'},
+ {name:'HTML / CSS / JavaScript',aliases:['html','css','javascript','react','frontend','front end'],category:'development'},
+ {name:'REST APIs / Backend',aliases:['rest api','rest apis','restful api','api integration','fastapi','flask','backend development'],category:'development'},
+ {name:'Problem-solving',aliases:['problem solving','problem-solving','analytical thinking','critical thinking'],category:'soft'},
+ {name:'Communication',aliases:['communication skills','verbal communication','written communication','presentation skills'],category:'soft'},
+ {name:'Teamwork',aliases:['teamwork','team work','team collaboration','collaborated','collaboration','worked in a team'],category:'soft'},
+ {name:'Software Testing',aliases:['software testing','unit testing','test cases','testing','debugging','debug'],category:'development'},
+ {name:'Cloud / Deployment',aliases:['cloud computing','deployment','deployed','vercel','aws','azure','ci cd','ci/cd'],category:'tools'}
+];
+function aliasOccurs(text,alias){const hay=` ${normalizeText(text)} `,needle=` ${normalizeText(alias)} `;return hay.includes(needle)||hay.includes(` ${normalizeText(alias)}s `);}
+function findEvidenceForSkill(skill,resumeLines){const aliases=[...skill.aliases].sort((a,b)=>b.length-a.length);const candidates=[];for(const line of resumeLines){if(!aliases.some(alias=>aliasOccurs(line,alias)))continue;const normalized=normalizeText(line);let score=0;if(/\b(built|developed|implemented|created|trained|designed|deployed|programmed|applied|used|analysed|analyzed|cleaned|evaluated|tested|configured|integrated|generated|visualized|managed)\b/i.test(line))score+=4;if(/\b(project|system|application|dashboard|model|chatbot|platform|tool|using|with)\b/i.test(line))score+=2;if(/plant\s+disease\s+prediction|signsync|fin\s*insight|hotel\s+management|qr\s+code\s+generator|academic\s+analysis/i.test(line))score+=3;if(/\b(skills|technical skills|familiar|proficient|coursework)\b/i.test(line))score+=1;if(normalized.length>35)score+=1;candidates.push({line,score});}candidates.sort((a,b)=>b.score-a.score||a.line.length-b.line.length);return candidates[0]||null;}
+function extractRequirements(jobDesc){const raw=String(jobDesc||'').replace(/\r/g,'');const bullets=raw.split('\n').map(line=>line.trim()).filter(line=>/^(?:[-*•▪●]|\d+[.)])\s+/.test(line)).map(line=>line.replace(/^(?:[-*•▪●]|\d+[.)])\s+/,'').trim());let items=bullets.length?bullets:raw.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>=18&&x.length<=260);items=items.filter(x=>x.length>=10&&x.length<=260&&!/^(responsibilities|requirements|qualifications|preferred qualifications|about us|what you.ll do)\s*:?$/i.test(x));const unique=[...new Map(items.map(x=>[normalizeText(x),x])).values()];return unique.slice(0,14);}
+function buildRequirementMatches(resume,jobDesc){const safeResume=redactPersonalInformation(resume),lines=splitResumeEvidence(safeResume),requirements=extractRequirements(jobDesc);return requirements.map(requirement=>{const normalizedRequirement=normalizeText(requirement);const relevant=skillCatalog.filter(skill=>skill.aliases.some(alias=>aliasOccurs(normalizedRequirement,alias))||(skill.name==='Teamwork'&&/\bteam\b/.test(normalizedRequirement)));let found=[],evidenceLines=[];for(const skill of relevant){const evidence=findEvidenceForSkill(skill,lines);if(evidence){found.push({skill,evidence});evidenceLines.push(evidence);}}let status='not-found',evidence='';if(relevant.length){if(found.length===relevant.length){const strong=found.filter(x=>x.evidence.score>=4).length;status=strong===found.length?'matched':'partial';}else if(found.length)status='partial';evidenceLines.sort((a,b)=>b.score-a.score);evidence=evidenceLines.slice(0,2).map(x=>x.line).join(' | ');}else{const terms=normalizedRequirement.split(' ').filter(t=>t.length>4&&!['ability','skills','experience','knowledge','required','working','strong','using','including','develop','implement','support','opportunity'].includes(t));const exact=lines.map(line=>({line,score:terms.filter(term=>normalizeText(line).includes(term)).length})).sort((a,b)=>b.score-a.score)[0];if(exact&&terms.length&&exact.score>=Math.min(2,terms.length)){status='partial';evidence=exact.line;}}
+return {requirement,status,evidence:evidence.slice(0,260),matched_terms:found.map(x=>x.skill.name)};});}
+function calculateSkillCoverage(matches){if(!matches.length)return 0;const points=matches.reduce((sum,item)=>sum+(item.status==='matched'?1:item.status==='partial'?.5:0),0);return Math.round(points/matches.length*100);}
+function calculateResumeCompleteness(resume){const text=redactPersonalInformation(resume).toLowerCase();const checks=[/education|bachelor|b\.e\.|btech|b\.tech|university|college/.test(text),/project|developed|implemented|built|created/.test(text),/skills|technical skills|programming|python|java/.test(text),/experience|internship|training|volunteer/.test(text),/certification|achievement|award|cgpa|gpa|percentage|\b\d{2,}%/.test(text)];return checks.filter(Boolean).length/checks.length*100;}
+function calculateAtsCompatibility(matches,resume){const coverage=calculateSkillCoverage(matches),completeness=calculateResumeCompleteness(resume);return Math.round(coverage*.75+completeness*.25);}
+function buildSkillSummary(matches,missingKeywords){const bySkill=new Map();for(const item of matches){for(const name of item.matched_terms||[]){const current=bySkill.get(name);if(!current||item.status==='matched')bySkill.set(name,{name,status:item.status,evidence:item.evidence});}}const matched=[...bySkill.values()];const keywordNames=(missingKeywords||[]).map(x=>typeof x==='string'?x:x?.keyword||x?.skill||'').filter(Boolean);const evidenceGaps=[];for(const item of matches.filter(x=>x.status!=='matched')){const relevant=skillCatalog.filter(skill=>skill.aliases.some(alias=>aliasOccurs(item.requirement,alias)));const absent=relevant.filter(skill=>!(item.matched_terms||[]).includes(skill.name));if(absent.length)evidenceGaps.push(...absent.map(skill=>skill.name));else if(item.status==='not-found'&&!relevant.length)evidenceGaps.push(item.requirement.slice(0,90));}const gaps=[...new Set([...keywordNames,...evidenceGaps])].filter(name=>!matched.some(item=>{const gapKey=normalizeText(name),matchedKey=normalizeText(item.name);return gapKey===matchedKey||gapKey.includes(matchedKey)||matchedKey.includes(gapKey);})).slice(0,10);return {matched,gaps};}
+
+/* =====================================================
+   04. ANALYSIS API CALL AND LOADING STATE
+===================================================== */
+let latestAnalysis=null,progressTimer=null;
+function showMessage(text,type){const message=$('#message');message.textContent=text;message.className='message '+type;}
+function clearMessage(){const message=$('#message');message.textContent='';message.className='message';}
+function startLoading(){ $('#loading').classList.add('active');analyzeBtn.disabled=true;analyzeBtn.textContent='Analyzing...';const stages=['Reading candidate information...','Comparing job requirements...','Evaluating skills and evidence...','Preparing your intelligence report...'];let index=0,progress=10;$('#loadingText').textContent=stages[0];$('#progressBar').style.width=progress+'%';progressTimer=setInterval(()=>{index=(index+1)%stages.length;progress=Math.min(progress+17,90);$('#loadingText').textContent=stages[index];$('#progressBar').style.width=progress+'%';},2200);}
+function stopLoading(){clearInterval(progressTimer);$('#loading').classList.remove('active');analyzeBtn.disabled=false;analyzeBtn.textContent='Analyze career profile →';$('#progressBar').style.width='10%';}
+analyzeBtn.addEventListener('click',async()=>{clearMessage();const resume=resumeInput.value.trim(),jobDesc=jobInput.value.trim();if(resume.length<50){showMessage('Please provide a complete resume of at least 50 characters.','error');resumeInput.focus();return;}if(jobDesc.length<50){showMessage('Please provide a complete job description of at least 50 characters.','error');jobInput.focus();return;}startLoading();try{const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resume,jobDesc})});let data;try{data=await response.json();}catch{throw new Error('The analysis service returned an unreadable response. Please try again.');}if(!response.ok)throw new Error(data?.error||'Analysis failed.');if(!data||typeof data!=='object')throw new Error('Invalid analysis response.');data.requirement_matches=buildRequirementMatches(resume,jobDesc);data.skill_coverage=calculateSkillCoverage(data.requirement_matches);data.ats_score=calculateAtsCompatibility(data.requirement_matches,resume);data.score_version=2;data.resume_snapshot=redactPersonalInformation(resume).slice(0,20000);stopLoading();latestAnalysis=data;const record={id:Date.now(),date:new Date().toISOString(),analysis:data};saveReport(record);displayReport(data);renderHistory();showMessage('Analysis complete. Your intelligence report is ready.','success');navigate('report');}catch(error){stopLoading();showMessage(error.message||'Something went wrong. Please try again.','error');}});
+
+/* =====================================================
+   05. REPORT RENDERING AND SKILL-GAP INTELLIGENCE
+===================================================== */
+function renderList(id,items,icon,iconClass=''){const element=document.getElementById(id);element.innerHTML='';if(!Array.isArray(items)||!items.length){element.innerHTML='<li class="empty-state">No information returned for this section.</li>';return;}items.forEach(item=>{const li=document.createElement('li');li.innerHTML=`<span class="list-icon ${iconClass}">${icon}</span><span>${escapeHTML(item)}</span>`;element.appendChild(li);});}
+const gapTips={python:'Practise functions, collections, exceptions and file handling; build and explain one small script.',sql:'Write SELECT, JOIN, GROUP BY and subquery exercises against sample tables.',mysql:'Design a small relational schema, add keys and practise joins and queries.', 'machine learning':'Train a baseline model, split data correctly, evaluate it and inspect prediction errors.',pandas:'Load a dataset, inspect missing values, clean columns and create grouped summaries.',numpy:'Practise array creation, shapes, indexing, broadcasting and vectorized operations.',git:'Create a repository, commit a change, create a branch and merge it.','data structures':'Solve array, string, hash-map, stack and queue problems; explain time complexity.','data structures and algorithms':'Solve array, string, hash-map, stack and queue problems; explain time complexity.','model evaluation':'Compare accuracy, precision, recall and F1 on a small classification exercise.','data cleaning':'Inspect missing values, duplicates and data types; document cleaning decisions.','scikit-learn':'Build a train/test workflow using preprocessing, a pipeline and evaluation metrics.',matplotlib:'Create labelled charts from a dataset and explain what each chart reveals.', 'hyperparameter optimization':'Compare a small set of model parameters using cross-validation; record metrics and results.',tensorflow:'Follow one beginner neural-network tutorial and train/evaluate a small model.',pytorch:'Build a small tensor and neural-network exercise; run a training and evaluation loop.',default:'Learn the core idea, complete one guided exercise and record what you can demonstrate.'};
+function renderKeywordGapActions(keywords){const target=$('#keywordGapActions');const list=[...new Set((keywords||[]).map(x=>typeof x==='string'?x:x?.keyword||x?.skill||'').filter(Boolean))];if(!list.length){target.innerHTML='<div class="empty-state">No missing keywords were returned. Review partially matched requirements and strengthen the evidence.</div>';return;}target.innerHTML=`<div class="gap-action-list-inner">${list.slice(0,12).map(word=>{const key=normalizeText(word);const tipKey=Object.keys(gapTips).find(k=>k!=='default'&&key.includes(k));return `<div class="gap-action"><strong>${escapeHTML(word)}</strong><p>${escapeHTML(gapTips[tipKey]||gapTips.default)}</p></div>`;}).join('')}</div><p class="gap-reminder">Only add a skill to your resume after genuine learning, hands-on practice and evidence you can explain.</p>`;}
+function renderRequirementMatches(items){const target=$('#requirementMatchContent');if(!Array.isArray(items)||!items.length){target.innerHTML='<div class="empty-state">No clear job requirements were found. Try a job description with responsibilities and skill bullets.</div>';return;}const counts=items.reduce((out,item)=>(out[item.status]=(out[item.status]||0)+1,out),{});const labels={matched:'Matched',partial:'Partially matched','not-found':'Not found'},icons={matched:'✓',partial:'◐','not-found':'—'};let html=`<div class="requirement-summary"><span class="requirement-count"><strong>${counts.matched||0}</strong> Matched</span><span class="requirement-count"><strong>${counts.partial||0}</strong> Partial</span><span class="requirement-count"><strong>${counts['not-found']||0}</strong> Not found</span></div><div class="requirement-list">`;items.forEach(item=>{const status=['matched','partial','not-found'].includes(item.status)?item.status:'not-found';html+=`<article class="requirement-item ${status}"><div class="requirement-top"><div class="requirement-text">${escapeHTML(item.requirement)}</div><span class="requirement-status ${status}">${icons[status]} ${labels[status]}</span></div><div class="requirement-evidence">${item.evidence?`<strong>Resume evidence:</strong> ${escapeHTML(item.evidence)}`:'<strong>Resume evidence:</strong> No relevant evidence found in the resume.'}</div>${item.matched_terms?.length?`<div class="requirement-method">Recognized: ${escapeHTML(item.matched_terms.join(', '))}</div>`:''}</article>`;});target.innerHTML=html+'</div><div class="requirement-method">Evidence is matched against the resume text after removing contact details. Skills mentioned without implementation context are treated as partial evidence.</div>';}
+function renderSkillGaps(data){
+  const target=$('#skillGapContent');
+  const matches=Array.isArray(data.requirement_matches)?data.requirement_matches:[];
+  const summary=buildSkillSummary(matches,data.missing_keywords||[]);
+  const matched=summary.matched,gaps=summary.gaps,coverage=Number(data.skill_coverage)||0;
+  if(!matches.length){
+    if(!gaps.length){target.innerHTML='<div class="empty-state">Skill coverage is unavailable because no clear job requirements could be extracted. Add responsibility and skill bullets to the job description and analyse again.</div>';return;}
+    target.innerHTML='<p class="skill-gap-note">A coverage percentage is not available because the job description did not produce enough clear requirements. These keywords are suggestions to review, not claims that you already possess the skills.</p><div class="skill-section-title">Skills or requirements to develop</div><div class="skill-grid">'+gaps.slice(0,10).map(name=>{const key=normalizeText(name);const source=(data.skill_gaps||[]).find(item=>normalizeText(typeof item==='string'?item:item?.skill)===key);const reason=typeof source==='object'?(source.reason||source.action):'';const priority=typeof source==='object'&&['high','medium','low'].includes(String(source.priority).toLowerCase())?String(source.priority).toLowerCase():'medium';return `<div class="skill-item gap"><div class="skill-name">${escapeHTML(name)}</div><div class="skill-detail">${escapeHTML(reason||'Review this requirement and practise it before listing it as a skill.')}</div><span class="priority ${priority}">${priority} priority</span></div>`;}).join('')+'</div>';return;
+  }
+  let html=`<div class="coverage-block"><div class="coverage-top"><div><div class="coverage-value">${coverage}%</div><div class="coverage-label">Estimated skill coverage</div></div><div class="eyebrow">REQUIREMENT EVIDENCE</div></div><div class="coverage-track"><div class="coverage-fill" style="width:${Math.max(0,Math.min(100,coverage))}%"></div></div><div class="formula-note">Calculation: matched requirements count as 1 point, partially matched requirements as 0.5, and not-found requirements as 0. Coverage is divided by the total requirements.</div></div>`;
+  if(matched.length){html+='<div class="skill-section-title">Matched or partially evidenced skills</div><div class="skill-grid">';matched.slice(0,10).forEach(item=>{html+=`<div class="skill-item matched"><div class="skill-name">✓ ${escapeHTML(item.name)}</div><div class="skill-detail">${escapeHTML(item.evidence||'Evidence identified in the resume.')}</div><span class="priority ${item.status==='matched'?'low':'medium'}">${item.status==='matched'?'supported evidence':'partial evidence'}</span></div>`;});html+='</div>';}
+  if(gaps.length){html+='<div class="skill-section-title">Skills or requirements to develop</div><div class="skill-grid">';gaps.slice(0,10).forEach(name=>{const key=normalizeText(name);const source=(data.skill_gaps||[]).find(item=>normalizeText(typeof item==='string'?item:item?.skill)===key);const reason=typeof source==='object'?(source.reason||source.action):'';const priority=typeof source==='object'&&['high','medium','low'].includes(String(source.priority).toLowerCase())?String(source.priority).toLowerCase():'medium';html+=`<div class="skill-item gap"><div class="skill-name">${escapeHTML(name)}</div><div class="skill-detail">${escapeHTML(reason||'This requirement was not sufficiently evidenced in the submitted resume. Practise it before listing it as a skill.')}</div><span class="priority ${priority}">${priority} priority</span></div>`;});html+='</div>';}
+  target.innerHTML=html;
+}
+function displayReport(data){
+  if(Array.isArray(data.requirement_matches)&&data.score_version!==2){
+    data.skill_coverage=calculateSkillCoverage(data.requirement_matches);
+    $('#reportDisclaimer').textContent='This is a saved report from an earlier CareerPilot version. Its ATS score is historical and has not been recalculated with the current 75% requirement-evidence + 25% resume-completeness formula. Skill coverage is recalculated from the saved requirement statuses. Run a new analysis for current scoring.';
+  }else{
+    $('#reportDisclaimer').textContent='ATS compatibility formula: 75% requirement evidence + 25% resume completeness. Skill coverage formula: matched requirements count as 1, partially matched as 0.5, and not-found as 0. These are CareerPilot estimates, not an employer ATS score. A text match is not proof of proficiency.';
+  }
+  $('#reportEmpty').style.display='none';$('#reportContent').style.display='block';
+  const promptVersion=data.prompt_version_label||data.prompt_version||'Not recorded (legacy report)';
+  $('#promptVersionBadge').textContent=`PROMPT VERSION · ${promptVersion}`;
+  $('#modelUsedBadge').textContent=data.model_used?`MODEL · ${data.model_used}`:'Model information not recorded';
+  const score=Math.max(0,Math.min(100,Number(data.ats_score)||0));
+  $('#scoreNumber').textContent=score;
+  $('#scoreRing').style.background=`conic-gradient(var(--accent) ${score*3.6}deg,var(--border) ${score*3.6}deg)`;
+  $('#scoreLabel').textContent=score>=85?'Strong compatibility':score>=70?'Good compatibility':score>=50?'Moderate compatibility':'Needs improvement';
+  $('#summaryText').textContent=data.summary||'No assessment summary was returned.';
+  const matches=Array.isArray(data.requirement_matches)?data.requirement_matches:[];
+  const coverage=calculateSkillCoverage(matches);
+  const completeness=data.resume_snapshot?calculateResumeCompleteness(data.resume_snapshot):0;
+  $('#scoreBreakdown').innerHTML=
+    `<span><strong>${coverage}%</strong> requirement evidence × 75%</span>`+
+    `<span><strong>${Math.round(completeness)}%</strong> resume completeness × 25%</span>`+
+    `<span><strong>${Math.round(coverage*.75+completeness*.25)}%</strong> estimated overall compatibility</span>`;
+  const bulletExamples=Array.isArray(data.resume_bullet_examples)?data.resume_bullet_examples:[];
+  $('#resumeBulletExamples').innerHTML=bulletExamples.length
+    ? bulletExamples.slice(0,4).map(item=>`<div class="resume-bullet-example"><strong>${escapeHTML(item.gap||'Resume improvement')}</strong>${escapeHTML(item.bullet)}</div>`).join('')
+    : '<div class="resume-bullet-example"><strong>Use demonstrated evidence only</strong>Write a bullet using the action you took, the relevant tool or method, and one honest outcome or learning result.</div>';
+  renderList('strengthsList',data.strengths,'✓');renderList('improvementsList',data.improvements,'↗','warn');
+  const keywords=$('#keywordsList');keywords.innerHTML='';const missing=Array.isArray(data.missing_keywords)?data.missing_keywords:[];
+  if(missing.length){missing.forEach(item=>{const word=typeof item==='string'?item:item?.keyword||item?.skill||'';if(!word)return;const span=document.createElement('span');span.className='keyword';span.textContent=word;keywords.appendChild(span);});}
+  else keywords.innerHTML='<span class="empty-state">No missing keywords returned.</span>';
+  $('#strengthCount').textContent=Array.isArray(data.strengths)?data.strengths.length:0;
+  $('#keywordCount').textContent=missing.length;$('#improvementCount').textContent=Array.isArray(data.improvements)?data.improvements.length:0;
+  renderKeywordGapActions(missing);renderRequirementMatches(data.requirement_matches);renderSkillGaps(data);renderInterviewStudio(data);$('#downloadBtn').disabled=false;
+}
+
+/* =====================================================
+   06. INTERVIEW STUDIO — EXACTLY 5 + 5 + 5 QUESTIONS
+===================================================== */
+let currentInterviewFilter='all';
+function deriveRole(){const text=[jobInput.value,latestAnalysis?.summary||''].join(' ').toLowerCase();if(/machine learning|artificial intelligence|ai\s*\/\s*ml|ai\s+ml|ml engineer|deep learning|scikit|tensorflow|pytorch|aiml/.test(text))return 'AI / Machine Learning role';if(/data analyst|power bi|data visualization|business intelligence/.test(text))return 'Data Analyst role';if(/java developer|spring boot/.test(text))return 'Java Developer role';if(/python developer|python programming/.test(text))return 'Python Developer role';if(/react|javascript|frontend|web developer/.test(text))return 'Web / Software Developer role';return 'Entry-level technology role';}
+function extractProjects(resume){
+  const text=redactPersonalInformation(resume);
+  const known=[
+    ['Plant Disease Prediction',/plant\s+disease\s+prediction/i],
+    ['SignSync AI',/signsync\s*ai|sign\s*language\s*(?:learning|recognition|assessment)/i],
+    ['FinInsight',/fin\s*insight|financial\s+analysis\s+(?:and\s+)?(?:conversational|chatbot)/i],
+    ['Hotel Management System',/hotel\s+management\s+system/i],
+    ['QR Code Generator',/qr\s+code\s+generator/i],
+    ['Student Academic Analysis Dashboard',/student\s+academic\s+analysis|academic\s+analysis\s+dashboard/i]
+  ];
+  const results=[];
+  for(let indexOfProject=0;indexOfProject<known.length;indexOfProject++){
+    const [name,pattern]=known[indexOfProject];
+    const match=pattern.exec(text);
+    if(!match)continue;
+    const start=match.index;
+    let end=Math.min(text.length,start+750);
+    for(let otherIndex=0;otherIndex<known.length;otherIndex++){
+      if(otherIndex===indexOfProject)continue;
+      const other=known[otherIndex][1];
+      const next=other.exec(text.slice(start+match[0].length));
+      if(next)end=Math.min(end,start+match[0].length+next.index);
+    }
+    const remainder=text.slice(start,end);
+    const nextSection=remainder.search(/\b(?:technical\s+skills|soft\s+skills|education|certifications|work\s+experience|internships)\b/i);
+    if(nextSection>0)end=Math.min(end,start+nextSection);
+    results.push({name,snippet:text.slice(start,end).replace(/\s+/g,' ').trim()});
+  }
+  if(results.length)return results.slice(0,8);
+  const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  for(let index=0;index<lines.length;index++){
+    const line=lines[index];
+    if(/project|system|dashboard|generator|platform|prediction/i.test(line)&&line.length>=6&&line.length<=95&&!/projects|academic projects/i.test(line)){
+      const name=line.replace(/^[-•*\d.\s]+/,'').replace(/\s*[-:|].*$/,'').trim();
+      if(name.length>=5&&!results.some(item=>normalizeText(item.name)===normalizeText(name)))results.push({name,snippet:lines.slice(index,Math.min(lines.length,index+4)).join(' ').slice(0,700)});
+    }
+  }
+  return results.slice(0,8);
+}
+function technologyMentions(snippet){const all=['Python','Java','SVM','Support Vector Machine','MySQL','SQL','Power BI','Pandas','NumPy','Scikit-learn','TensorFlow','PyTorch','FastAPI','React','JavaScript','HTML','CSS','Machine Learning'];const text=normalizeText(snippet);return all.filter(name=>aliasOccurs(text,name.toLowerCase())).slice(0,5);}
+function makeInterviewSet(data){const role=deriveRole(),resume=resumeText(),resumeLow=resume.toLowerCase(),job=(jobInput.value||'').toLowerCase(),isAI=/machine learning|artificial intelligence|deep learning|aiml/.test(job+' '+role.toLowerCase());const technical=isAI?[
+ {focus:'Python collections',question:'How do lists, tuples, sets and dictionaries differ, and when would you use each?',hint:'Compare mutability, ordering, uniqueness and lookup behaviour. Give a small example.',structure:'Define each collection → compare properties → show a short example → explain a suitable use case.'},
+ {focus:'Machine-learning model selection',question:'How would you choose between a classification and regression model?',hint:'Start with the target variable, data and evaluation metric, then justify an algorithm.',structure:'Define the prediction target → identify the problem type → compare candidate models → justify the metric and choice.'},
+ {focus:'Data preprocessing',question:'How would you handle missing values, categorical variables and outliers before training a model?',hint:'Explain how you inspect data, choose transformations and avoid data leakage.',structure:'Inspect the data → select preprocessing steps → fit transformations only on training data → validate the result.'},
+ {focus:'Model evaluation',question:'When would you prefer precision and recall over accuracy?',hint:'Use class balance and the cost of false positives or false negatives to justify your metric.',structure:'Define the metrics → describe the business or model scenario → compare error costs → justify the metric.'},
+ {focus:'Overfitting',question:'What is overfitting, and how can you reduce it?',hint:'Discuss the difference between training and validation performance, regularization, cross-validation and simpler models.',structure:'Define overfitting → identify its symptoms → explain prevention methods → describe how you would verify improvement.'}
+ ]:[
+ {focus:'Programming fundamentals',question:'How do you choose an appropriate data type and data structure for a programming problem?',hint:'Consider the operations required, data size, mutability and lookup or update patterns.',structure:'Clarify the problem → compare suitable structures → justify the choice → give an example.'},
+ {focus:'Object-oriented programming',question:'Explain encapsulation, inheritance, polymorphism and abstraction with simple examples.',hint:'Define each principle and connect it to a realistic class or component.',structure:'Define the principle → explain its purpose → give an example → mention a practical benefit.'},
+ {focus:'Data structures and algorithms',question:'How would you choose between an array, a linked list and a hash map?',hint:'Compare access, insertion, deletion, lookup and memory trade-offs.',structure:'Describe the required operations → compare complexity → select a structure → justify the trade-off.'},
+ {focus:'Database fundamentals',question:'How would you design a small relational database and keep its data consistent?',hint:'Discuss entities, keys, relationships, normalization and constraints.',structure:'Identify entities → define keys and relationships → normalize → explain integrity checks.'},
+ {focus:'Testing and debugging',question:'How would you investigate a bug and verify that your fix has not introduced another problem?',hint:'Explain reproduction, isolation, debugging, edge cases and regression testing.',structure:'Reproduce → isolate → diagnose → fix → test normal and edge cases.'}
+ ];
+ const projects=extractProjects(resume);const projectSet=[];const projectFocuses=['Project deep dive','Technology choice','Technical challenge','Testing and validation','Future improvement'];const projectStructures=['Problem → your actual role → design and tools → implementation → outcome and learning.','Project need → technologies actually used → alternatives → trade-offs → reason for the choice.','Real challenge → diagnosis → options considered → action you took → outcome.','Expected behaviour → test inputs → edge cases → evidence → limitations.','Current limitation → proposed change → expected benefit → how you would validate it.'];
+ const projectQuestions=projects.length?[
+ (p)=>`Explain your ${p.name} project. What problem does it address, what did you personally implement, and what was the outcome?`,
+ (p)=>`Which technologies did you use in ${p.name}, and why were they appropriate for the task?`,
+ (p)=>`Describe a genuine technical challenge you encountered while developing ${p.name}. How did you investigate and address it?`,
+ (p)=>`How did you test or validate the output of ${p.name}? Which cases or measures did you consider?`,
+ (p)=>`If you had another week to improve ${p.name}, what would you change first and how would you evaluate the improvement?`
+ ].map((fn,i)=>{const p=projects[i%projects.length],tech=technologyMentions(p.snippet);const hint=i===1?(tech.length?`Your resume associates this project with ${tech.join(', ')}. Explain only the tools you actually used, why you selected them and what alternatives you considered.`:'Refer only to technologies actually listed in your resume. Explain what each tool enabled; do not guess or add tools that are not evidenced.'):i===0?'Use the project details in your resume. Separate your own contribution from any team contribution, and do not claim outcomes you did not measure.':i===2?'Choose a real issue from this project. If you did not encounter a major issue, discuss a concrete implementation decision instead.':i===3?'Mention only tests, metrics or validation steps you actually performed. If formal testing was limited, explain what you would test next.':'Choose a realistic improvement based on a limitation, user need, quality or maintainability.';return {category:'project',focus:`${projectFocuses[i]} · ${p.name}`,question:fn(p),hint,structure:projectStructures[i]};}) : [
+ {category:'project',focus:'Project deep dive',question:'Choose one project from your resume. What problem did it address, what did you personally implement, and what was the outcome?',hint:'Name a real project from your resume. Separate your own contribution from team work and be honest about what you completed.',structure:'Problem → your actual role → tools → implementation → outcome and learning.'},
+ {category:'project',focus:'Technology choice',question:'For one project on your resume, why did you choose its technologies rather than reasonable alternatives?',hint:'Use technologies actually listed in your resume. Explain the need and trade-offs without inventing tools.',structure:'Project need → actual tools → alternatives → trade-offs → reason for the choice.'},
+ {category:'project',focus:'Technical challenge',question:'Describe a genuine technical challenge from a project on your resume and how you addressed it.',hint:'Choose a real issue. If you did not encounter a major issue, discuss a genuine design decision.',structure:'Situation → challenge → diagnosis → action → outcome.'},
+ {category:'project',focus:'Project validation',question:'How did you test or validate the output of a project on your resume?',hint:'Discuss actual test inputs and results. Be clear if formal testing or metrics were not used.',structure:'Goal → test method → evidence → limitation.'},
+ {category:'project',focus:'Project improvement',question:'What would you improve first in one of your resume projects, and how would you verify the improvement?',hint:'Choose a realistic improvement based on a limitation, user need or maintainability.',structure:'Current limitation → proposed change → expected benefit → validation.'}
+ ];
+ const hr=[
+ {focus:'Introduction',question:'Tell me about yourself and why you are interested in this role.',hint:'Connect your education, genuine strengths, relevant projects and interest in this role.',structure:'Present → relevant skills → project evidence → motivation.'},
+ {focus:'Learning agility',question:'Tell me about a time you had to learn a new tool or concept.',hint:'Choose a real learning experience and explain how you practised and applied it.',structure:'Situation → learning goal → actions and resources → result → what you retained.'},
+ {focus:'Teamwork',question:'Describe a time you worked with others and handled a disagreement or different approach.',hint:'Use a genuine academic or project example; explain how you listened and reached a decision.',structure:'Situation → differing views → listening and action → outcome → learning.'},
+ {focus:'Strengths and growth',question:'What is one strength you would bring to this role, and one area you are improving?',hint:'Support the strength with evidence and make the improvement area specific and actionable.',structure:'Strength with example → growth area → current action → how you measure progress.'},
+ {focus:'Motivation',question:'Why should we consider you for this entry-level opportunity?',hint:'Focus on relevant foundations, demonstrated projects, learning habits and realistic contribution.',structure:'Role fit → evidence → learning mindset → contribution you can realistically make.'}
+ ].map(item=>({...item,category:'hr'}));
+ const all=[...technical.map(item=>({...item,category:'technical'})),...projectQuestions,...hr];
+ if(all.length!==15)throw new Error(`Interview question generation returned ${all.length} questions instead of 15.`);
+ const categories=['technical','project','hr'];for(const category of categories){if(all.filter(q=>q.category===category).length!==5)throw new Error(`Interview question category ${category} is incomplete.`);}return all;
+}
+function renderInterviewStudio(data){const empty=$('#interviewEmpty'),content=$('#interviewContent');if(!data){empty.style.display='block';content.style.display='none';return;}empty.style.display='none';content.style.display='block';const all=makeInterviewSet(data),shown=all.filter(q=>currentInterviewFilter==='all'||q.category===currentInterviewFilter);$('#interviewRole').textContent=deriveRole();$('#interviewNote').textContent='15 distinct prompts · 5 technical · 5 project · 5 HR';$('#interviewQuestions').innerHTML=shown.map(q=>`<article class="interview-card"><div class="interview-card-top"><span class="interview-category">${escapeHTML(q.category)} · ${escapeHTML(q.focus)}</span><span class="input-number">${String(all.indexOf(q)+1).padStart(2,'0')}</span></div><p class="interview-question">${escapeHTML(q.question)}</p><div class="interview-hint"><strong>How to prepare</strong><br>${escapeHTML(q.hint)}</div><div class="interview-answer"><strong>Suggested response structure</strong><p>${escapeHTML(q.structure)}</p></div></article>`).join('');}
+$('#interviewFilters').addEventListener('click',event=>{const btn=event.target.closest('[data-filter]');if(!btn)return;currentInterviewFilter=btn.dataset.filter;$$('.filter-pill').forEach(item=>item.classList.toggle('active',item===btn));if(latestAnalysis)renderInterviewStudio(latestAnalysis);});
+
+/* =====================================================
+   07. INTERVIEW READINESS PLANNER — 25 TOPICS
+===================================================== */
+const conceptGroups=[
+ {name:'Programming fundamentals',items:['Programming Fundamentals','Object-Oriented Programming (OOP)','Data Structures','Algorithms','Java / Python Fundamentals']},
+ {name:'Computer science fundamentals',items:['DBMS','SQL','Operating Systems','Computer Networks','Software Engineering']},
+ {name:'Advanced technical concepts',items:['Advanced DSA','Time and Space Complexity','Web Development','Git and GitHub','Cloud Computing and Deployment']},
+ {name:'AI, ML and data science',items:['Machine Learning Fundamentals','ML Algorithms','Deep Learning','Data Analysis','Generative AI and NLP']},
+ {name:'General interview preparation',items:['Quantitative Aptitude','Logical Reasoning','Verbal Ability','Project Explanation','HR and Behavioral Interviews']}
+];
+const conceptDetails={
+ 'Programming Fundamentals':['Variables, primitive and reference types, operators, conditions, loops, methods and basic input/output.','Write and trace short programs; test boundary values and explain the output.'],
+ 'Object-Oriented Programming (OOP)':['Classes, objects, constructors, encapsulation, inheritance, polymorphism and abstraction.','Model a small real-world system using classes and explain design choices.'],
+ 'Data Structures':['Arrays, strings, linked lists, stacks, queues, hash maps and their common operations.','Solve implementation and selection problems; compare operation costs.'],
+ 'Algorithms':['Searching, sorting, recursion, iteration and basic problem-solving patterns.','Solve problems from a simple baseline to an optimized approach.'],
+ 'Java / Python Fundamentals':['Syntax, methods, collections, exceptions, file handling and language-specific features.','Write short programs in the language required by the target role.'],
+ 'DBMS':['Relational databases, keys, relationships, normalization, transactions and ACID properties.','Design a small schema and explain normalization and integrity constraints.'],
+ 'SQL':['SELECT, filtering, joins, GROUP BY, aggregate functions, subqueries and window functions.','Write queries against sample tables and explain the result rows.'],
+ 'Operating Systems':['Processes, threads, scheduling, synchronization, deadlocks and memory management.','Explain process versus thread and trace a simple scheduling scenario.'],
+ 'Computer Networks':['OSI and TCP/IP models, HTTP/HTTPS, DNS, IP addressing and common protocols.','Trace what happens when a browser requests a web page.'],
+ 'Software Engineering':['SDLC, Agile, requirements, versioning, testing and software design basics.','Describe an appropriate development and testing lifecycle for a small application.'],
+ 'Advanced DSA':['Trees, graphs, heaps, hashing, greedy methods and introductory dynamic programming.','Solve traversal and optimization problems and justify complexity.'],
+ 'Time and Space Complexity':['Big O, Big Omega, Big Theta, input growth and auxiliary space.','Analyse loops and data structures in your solutions.'],
+ 'Web Development':['HTML, CSS, JavaScript, responsive design, client/server flow and REST APIs.','Build or trace a small responsive interface and explain its data flow.'],
+ 'Git and GitHub':['Repositories, commits, branches, merges, pull requests and conflict resolution.','Practise a branch, commit, merge and a simple conflict resolution workflow.'],
+ 'Cloud Computing and Deployment':['Cloud service models, hosting, environment variables, deployment and basic CI/CD.','Deploy a small project and document the steps without exposing secrets.'],
+ 'Machine Learning Fundamentals':['Supervised and unsupervised learning, classification, regression, clustering and data splits.','Classify example problems by learning type and identify a suitable baseline.'],
+ 'ML Algorithms':['Linear/logistic regression, decision trees, SVM, KNN, random forests and clustering.','Train and compare two suitable algorithms using the same data split and metric.'],
+ 'Deep Learning':['Neural-network layers, weights, activation functions, loss, backpropagation and CNN basics.','Draw and explain a simple neural-network training workflow.'],
+ 'Data Analysis':['NumPy, Pandas, cleaning, exploratory analysis, visualization and interpretation.','Clean a dataset, explore patterns and communicate findings with suitable charts.'],
+ 'Generative AI and NLP':['Tokenization, embeddings, transformers, LLMs, prompt design and responsible use.','Compare a traditional NLP pipeline with an LLM-based use case and discuss limitations.'],
+ 'Quantitative Aptitude':['Percentages, ratios, averages, profit and loss, time and work, probability and speed.','Solve timed questions and maintain an error log of missed patterns.'],
+ 'Logical Reasoning':['Number and letter series, arrangements, syllogisms, coding-decoding and puzzles.','Practise timed reasoning sets and explain the deduction steps.'],
+ 'Verbal Ability':['Grammar, vocabulary, reading comprehension, sentence correction and verbal logic.','Complete short practice sets and review recurring errors.'],
+ 'Project Explanation':['Problem statement, architecture, technologies, contribution, trade-offs, testing and outcomes.','Prepare a two-minute explanation and a deeper technical walkthrough for each actual project.'],
+ 'HR and Behavioral Interviews':['Introduction, strengths, growth areas, teamwork, learning agility and situational questions.','Prepare truthful STAR-format examples from real academic or project experiences.']
+};
+const plannerKey='careerPilotPlannerV3';let plannerRendered=false;
+function readPlannerState(){try{return JSON.parse(safeStorageGet(plannerKey,'{}'))||{};}catch{return {};}}
+function writePlannerState(state){safeStorageSet(plannerKey,JSON.stringify(state));}
+function repairCorruptedRoadmapTasks(state){
+  if(!state?.days?.length)return false;
+  let changed=false;
+  state.days.forEach((day)=>{
+    if(!Array.isArray(day.tasks))return;
+    day.tasks.forEach((task,index)=>{
+      const label=typeof task.label==='string'?task.label.trim():'';
+      const detail=typeof task.detail==='string'?task.detail.trim():'';
+      if(label.length>=5&&detail.length>=12)return;
+
+      const titlePart=String(day.title||'').split(' · ')[0];
+      const concepts=titlePart.split(' + ').map(item=>item.trim()).filter(Boolean);
+      let replacement;
+      if(concepts.length>1){
+        const joined=concepts.join(' + ');
+        const foundations=concepts.map(concept=>conceptDetails[concept]?.[0]||`Review the foundations of ${concept}.`);
+        const exercises=concepts.map(concept=>conceptDetails[concept]?.[1]||`Complete a practical exercise for ${concept}.`);
+        replacement=index===0
+          ?[`Learn and compare ${joined}`,foundations.join(' ')]
+          :[`Practise ${joined}`,exercises.join(' ')];
+      }else{
+        const concept=concepts[0]||state.concepts?.[0]||'the selected concept';
+        const taskSpecs=getTaskDescriptions(concept,task.kind||'learn',state.level||'Intermediate');
+        replacement=taskSpecs[index===1?1:0];
+      }
+
+      task.label=replacement[0];
+      task.detail=replacement[1];
+      changed=true;
+    });
+  });
+  return changed;
+}
+function selectedConcepts(){return $$('[data-concept]:checked').map(box=>box.dataset.concept);}
+function updateSelectedCount(){const boxes=$$('[data-concept]'),selected=boxes.filter(box=>box.checked);$('#selectedConceptCount').textContent=`${selected.length} / ${boxes.length} selected`;conceptGroups.forEach((group,index)=>{const groupBoxes=group.items.map(name=>$(`[data-concept="${CSS.escape(name)}"]`)).filter(Boolean),select=$(`[data-select-group="${index}"]`);if(select){select.checked=groupBoxes.length>0&&groupBoxes.every(box=>box.checked);select.indeterminate=groupBoxes.some(box=>box.checked)&&!select.checked;}});}
+function renderConceptSelector(){const host=$('#conceptCategories');const saved=readPlannerState();const selected=new Set(saved.concepts||[]);host.innerHTML=conceptGroups.map((group,index)=>`<details class="concept-category" ${index===0?'open':''}><summary><span>${escapeHTML(group.name)} <small class="field-hint">${group.items.length} concepts</small></span><span class="concept-category-actions"><label onclick="event.stopPropagation()"><input type="checkbox" data-select-group="${index}"> Select all</label></span></summary><div class="concept-category-body">${group.items.map(item=>`<label class="concept-option"><input type="checkbox" data-concept="${escapeHTML(item)}" ${selected.has(item)?'checked':''}><span>${escapeHTML(item)}</span></label>`).join('')}</div></details>`).join('');host.addEventListener('change',event=>{if(event.target.matches('[data-select-group]')){const group=conceptGroups[Number(event.target.dataset.selectGroup)];group.items.forEach(item=>{const box=$(`[data-concept="${CSS.escape(item)}"]`,host);if(box)box.checked=event.target.checked;});}updateSelectedCount();});updateSelectedCount();plannerRendered=true;}
+function recommendedConcepts(){const combined=[jobInput.value,latestAnalysis?.summary||'',latestAnalysis?.requirement_matches?.map(item=>item.requirement).join(' ')||''].join(' ').toLowerCase();let names=/machine learning|artificial intelligence|ai\s*\/\s*ml|ai\s+ml|deep learning|aiml|scikit|tensorflow|pytorch/.test(combined)?['Java / Python Fundamentals','Data Structures','Algorithms','Time and Space Complexity','Machine Learning Fundamentals','ML Algorithms','Data Analysis','Deep Learning','Generative AI and NLP','Project Explanation','HR and Behavioral Interviews']:/data analyst|power bi|data visualization|business intelligence/.test(combined)?['Java / Python Fundamentals','SQL','DBMS','Data Analysis','Algorithms','Project Explanation','Quantitative Aptitude','HR and Behavioral Interviews']:/web developer|frontend|react|javascript|software developer/.test(combined)?['Programming Fundamentals','Object-Oriented Programming (OOP)','Data Structures','Algorithms','SQL','Web Development','Git and GitHub','Software Engineering','Project Explanation','HR and Behavioral Interviews']:['Programming Fundamentals','Object-Oriented Programming (OOP)','Data Structures','Algorithms','DBMS','SQL','Time and Space Complexity','Git and GitHub','Project Explanation','HR and Behavioral Interviews'];if(/operating system|process|thread/.test(combined))names.push('Operating Systems');if(/network|http|tcp|dns/.test(combined))names.push('Computer Networks');if(/cloud|deploy|ci.cd|vercel/.test(combined))names.push('Cloud Computing and Deployment');if(/generative ai|llm|nlp|transformer/.test(combined))names.push('Generative AI and NLP');return [...new Set(names)];}
+function applyRecommendedConcepts(){
+  const rec=new Set(recommendedConcepts());
+  const goal=$('input[name="careerGoal"]:checked')?.value||'first-job';
+  if(goal==='interview'){
+    ['Interview practice','Project Explanation','HR and Behavioral Interviews','Time and Space Complexity'].forEach(name=>rec.add(name));
+  }else if(goal==='career-switch'){
+    ['Project Explanation','HR and Behavioral Interviews','Git and GitHub','Software Engineering'].forEach(name=>rec.add(name));
+  }else{
+    ['Programming Fundamentals','Project Explanation','HR and Behavioral Interviews'].forEach(name=>rec.add(name));
+  }
+  $$('[data-concept]').forEach(box=>box.checked=rec.has(box.dataset.concept));updateSelectedCount();
+}
+function getTaskDescriptions(concept,phase,level){const [foundation,exercise]=conceptDetails[concept]||['Review the core concepts, terminology and common interview use cases.','Complete a hands-on exercise and explain your approach aloud.'];const depth=level==='Beginner'?'Work step by step; define unfamiliar terms and reproduce examples before moving on.':level==='Advanced'?'Go beyond definitions: compare alternatives, inspect edge cases, justify trade-offs and discuss complexity or limitations.':'Explain the concepts clearly, connect related ideas and solve representative practice problems.';const tasks={learn:[`Study the foundations of ${concept}`,`${foundation} ${depth}`],depth:[`Connect the key ideas in ${concept}`,`Create a concise concept map or comparison table. Explain how the main components relate and where each is used. ${depth}`],guided:[`Work through guided ${concept} examples`,`Complete two worked examples with notes, then redo them without looking at the solution. Record any mistake and its correction.`],independent:[`Complete independent ${concept} practice`,`${exercise} Try one variation without following a tutorial step by step.`],interview:[`Practise interview questions on ${concept}`,`Answer 3–5 questions aloud. Include a definition, an example, a trade-off and a check of your understanding.`],application:[`Apply ${concept} to a small practical task`,`Create a small code sample, analysis, diagram or documented walkthrough that you can honestly explain.`],revision:[`Revise ${concept} using active recall`,`Recall the key ideas without notes, check weak areas and correct your error log. Explain the topic in your own words.`],timed:[`Complete timed ${concept} drills`,`Attempt role-relevant questions under a time limit. Review accuracy, clarity and the reason for each mistake.`],mock:[`Complete a mock interview round on ${concept}`,`Explain the topic aloud, solve a representative problem and assess your answer against reliable study notes.`],project:[`Build evidence for ${concept}`,`Create or refine a small demonstration, code exercise, worked solution or diagram. Clearly distinguish practice work from completed portfolio projects.`]};const chosen=tasks[phase]||tasks.learn;const firstDetail=chosen[1].includes(depth)?chosen[1]:`${chosen[1]} ${depth}`;return [[chosen[0],firstDetail],[`Practise ${concept} with a short exercise`,`${exercise} Complete the exercise without following a tutorial step by step. ${depth}`]];}
+function taskMinutes(hours,count=2){const total=hours*60,base=Math.floor(total/count);return Array.from({length:count},(_,i)=>i===count-1?total-base*(count-1):base);}
+function createTask(id,label,detail,minutes,kind){return {id,label,detail,minutes,kind,done:false};}
+function buildPlannerDays(concepts,interviewDate,hours,level,studyDays){const today=new Date();today.setHours(12,0,0,0);const interview=parseLocalDate(interviewDate),last=addDays(interview,-1);if(last<today)throw new Error('Choose an interview date at least one day in the future.');const isStudyDay=date=>studyDays===7||(studyDays===6?date.getDay()!==0:date.getDay()!==0&&date.getDay()!==6);const dates=[];for(let date=new Date(today);date<=last;date=addDays(date,1)){if(isStudyDay(date))dates.push(new Date(date));}if(!dates.length)throw new Error('There are no selected study days before the interview. Choose an earlier interview date or more study days per week.');const weekMap=new Map();dates.forEach(date=>{const key=localDateKey(addDays(date,-((date.getDay()+6)%7)));if(!weekMap.has(key))weekMap.set(key,[]);weekMap.get(key).push(date);});const weeks=[...weekMap.entries()],initialWeeks=Math.min(concepts.length,weeks.length),days=[];const phaseSequence=['learn','depth','guided','independent','interview','application','revision'];weeks.forEach(([weekKey,weekDates],weekIndex)=>{let weeklyConcepts;if(weeks.length<concepts.length){const start=Math.floor(weekIndex*concepts.length/weeks.length),end=Math.floor((weekIndex+1)*concepts.length/weeks.length);weeklyConcepts=concepts.slice(start,Math.max(start+1,end));}else if(weekIndex<initialWeeks){weeklyConcepts=[concepts[weekIndex]];}else{weeklyConcepts=[concepts[(weekIndex-initialWeeks)%concepts.length]];}const isInitial=weekIndex<initialWeeks;weekDates.forEach((date,dayIndex)=>{let phase=isInitial?phaseSequence[Math.min(dayIndex,phaseSequence.length-1)]:['revision','application','project','timed','mock','revision','mock'][(weekIndex-initialWeeks)%7];let taskSpecs=[];if(weeklyConcepts.length>1){const perSession=Math.ceil(weeklyConcepts.length/weekDates.length);const start=dayIndex*perSession;const dailyConcepts=weeklyConcepts.slice(start,start+perSession);const joined=dailyConcepts.join(' + ');const foundations=dailyConcepts.map(concept=>conceptDetails[concept]?.[0]||`Review the foundations of ${concept}.`);const exercises=dailyConcepts.map(concept=>conceptDetails[concept]?.[1]||`Complete a practical exercise for ${concept}.`);taskSpecs=[[`Learn and compare ${joined}`,foundations.join(' ')],[`Practise ${joined}`,exercises.join(' ')]];}else{const concept=weeklyConcepts[0];taskSpecs=getTaskDescriptions(concept,phase,level);}const minutes=taskMinutes(hours,2);const title=weeklyConcepts.length>1?`${weeklyConcepts.join(' + ')} · ${phase==='learn'?'Foundations':phase==='timed'?'Timed practice':phase==='mock'?'Mock interview':phase==='project'?'Practical evidence':phase[0].toUpperCase()+phase.slice(1)}`:`${weeklyConcepts[0]} · ${({learn:'Understand the foundations',depth:'Build depth and connect concepts',guided:'Guided practice and problem solving',independent:'Independent hands-on practice',interview:'Interview questions and self-assessment',application:'Applied concept practice',revision:'Spaced revision',timed:'Timed question drills',mock:'Mock interview and feedback',project:'Project and portfolio evidence'})[phase]||'Focused practice'}`;const tasks=taskSpecs.map((spec,index)=>createTask(`${localDateKey(date)}-${index}-${normalizeText(spec[0]).replace(/\s/g,'-').slice(0,36)}`,spec[0],spec[1],minutes[index],phase));days.push({date:localDateKey(date),title,tasks});});});const lastScheduled=days[days.length-1];if(lastScheduled&&lastScheduled.date===localDateKey(last)){lastScheduled.title='Final review and interview readiness';const finalMinutes=taskMinutes(hours,3);lastScheduled.tasks=[createTask(`${lastScheduled.date}-final-notes`,'Review concise notes and key concepts','Revisit key definitions, formulas, project details and previously missed questions. Do not begin a large new topic.',finalMinutes[0],'final'),createTask(`${lastScheduled.date}-final-practice`,'Practise project and HR explanations','Give a concise explanation of your actual projects and prepare truthful STAR examples.',finalMinutes[1],'final'),createTask(`${lastScheduled.date}-final-logistics`,'Prepare for interview day','Check interview details, documents, device or travel arrangements, and plan to get adequate rest.',finalMinutes[2],'final')];}return days;}
+function mergeCompletedTasks(newDays,oldState){
+  const oldDays=new Map((oldState.days||[]).map(day=>[day.date,day]));
+  const oldConcepts=oldState.concepts||[];
+  return newDays.map(day=>{
+    const oldDay=oldDays.get(day.date);
+    if(!oldDay)return {...day,tasks:day.tasks.map(task=>({...task,done:false}))};
+    const sameTopic=oldConcepts.some(concept=>
+      normalizeText(oldDay.title||'').includes(normalizeText(concept))&&
+      normalizeText(day.title||'').includes(normalizeText(concept))
+    );
+    const sameFinal=/final review/i.test(oldDay.title||'')&&/final review/i.test(day.title||'');
+    const canMigrate=sameTopic||sameFinal;
+    return {
+      ...day,
+      tasks:day.tasks.map((task,index)=>{
+        const exactDone=(oldDay.tasks||[]).some(oldTask=>oldTask.id===task.id&&oldTask.done);
+        const sameSessionDone=canMigrate&&Boolean(oldDay.tasks?.[index]?.done);
+        return {...task,done:exactDone||sameSessionDone};
+      })
+    };
+  });
+}
+function setPlannerMessage(text){$('#plannerMessage').textContent=text||'';}
+function generateRoadmap(){const concepts=selectedConcepts(),date=$('#plannerInterviewDate').value,hours=Number($('#plannerHours').value),level=$('#plannerLevel').value,studyDays=Number($('#plannerDays').value);if(!concepts.length){setPlannerMessage('Select at least one concept to build your roadmap.');return;}if(!date){setPlannerMessage('Choose your interview date first.');return;}try{const days=buildPlannerDays(concepts,date,hours,level,studyDays);const oldState=readPlannerState();const merged=mergeCompletedTasks(days,oldState);const state={date,hours,level,studyDays,concepts,days:merged,updatedAt:new Date().toISOString()};writePlannerState(state);setPlannerMessage('');renderGeneratedRoadmap();$('#generatedRoadmap').style.display='block';$('#plannerBuilder').style.display='none';}catch(error){setPlannerMessage(error.message);}}
+function statusForDay(day){const today=localDateKey(new Date());const complete=day.tasks.length>0&&day.tasks.every(task=>task.done);if(complete)return {label:'Completed',className:'matched'};if(day.date===today)return {label:'Today',className:'today'};if(day.date<today)return {label:'Missed / pending',className:'missed'};return {label:'Upcoming',className:'upcoming'};}
+function renderGeneratedRoadmap() {
+  const state = readPlannerState();
+  if (!Array.isArray(state.days) || !state.days.length) return;
+  if (repairCorruptedRoadmapTasks(state)) writePlannerState(state);
+
+  $('#generatedRoadmap').style.display = 'block';
+
+  const finalDate = parseLocalDate(state.days[state.days.length - 1].date);
+  $('#roadmapScheduleSummary').textContent =
+    `${state.days.length} study sessions · ${state.concepts.length} selected concepts · ` +
+    `${state.hours} hour(s) per day · ${state.level} · finishes ` +
+    finalDate.toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+
+  $('#roadmapList').innerHTML = state.days.map((day, dayIndex) => {
+    const status = statusForDay(day);
+    const dateLabel = parseLocalDate(day.date).toLocaleDateString('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+    });
+
+    const taskMarkup = day.tasks.map((task, taskIndex) => {
+      const checkboxId = `roadmap-task-${dayIndex}-${taskIndex}`;
+      const suggestedMinutes = task.minutes || Math.round(
+        (Number(state.hours || 2) * 60) / Math.max(1, day.tasks.length)
+      );
+
+      return `
+        <div class="daily-task ${task.done ? 'done' : ''}">
+          <input
+            id="${checkboxId}"
+            type="checkbox"
+            data-day="${dayIndex}"
+            data-task="${escapeHTML(task.id)}"
+            ${task.done ? 'checked' : ''}
+            aria-label="Mark ${escapeHTML(task.label)} complete"
+          >
+          <label class="daily-task-copy" for="${checkboxId}">
+            <span class="daily-task-title">${escapeHTML(task.label)}</span>
+            <span class="daily-task-description">${escapeHTML(task.detail)}</span>
+            <span class="daily-task-time">Suggested time: ${suggestedMinutes} minutes</span>
+          </label>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <details class="planner-day-expandable" ${dayIndex === 0 ? 'open' : ''}>
+        <summary class="planner-day-summary">
+          <span class="planner-day-marker">${String(dayIndex + 1).padStart(2, '0')}</span>
+          <span class="planner-day-summary-copy">
+            <strong>${escapeHTML(day.title)}</strong>
+            <small>${dateLabel} · ${state.hours} hour(s) · ${day.tasks.length} tasks</small>
+          </span>
+          <span class="requirement-status ${status.className}">${status.label}</span>
+          <span class="planner-day-expand-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="planner-day-card">
+          <div class="daily-tasks">${taskMarkup}</div>
+        </div>
+      </details>
+    `;
+  }).join('');
+
+  updateRoadmapProgress();
+}
+
+function updateRoadmapProgress(){
+  const state=readPlannerState(),days=state.days||[],tasks=days.flatMap(day=>day.tasks||[]),
+    done=tasks.filter(task=>task.done).length,total=tasks.length,
+    daysDone=days.filter(day=>day.tasks.length&&day.tasks.every(task=>task.done)).length,
+    pct=total?Math.round(done/total*100):0,
+    remaining=days.filter(day=>!(day.tasks.length&&day.tasks.every(task=>task.done))).length;
+  $('#roadmapProgressText').textContent=`${done} of ${total} tasks completed`;
+  $('#roadmapPercent').textContent=pct+'%';
+  $('#roadmapProgressBar').style.width=pct+'%';
+  $('#roadmapDaysDone').textContent=daysDone;
+  $('#roadmapTasksDone').textContent=done;
+  $('#roadmapDaysLeft').textContent=remaining;
+}
+$('#roadmapList').addEventListener('change',event=>{const box=event.target.closest('[data-day][data-task]');if(!box)return;const state=readPlannerState(),day=state.days?.[Number(box.dataset.day)],task=day?.tasks.find(item=>item.id===box.dataset.task);if(!task)return;task.done=box.checked;writePlannerState(state);const status=statusForDay(day),card=box.closest('.planner-day-expandable'),statusNode=$('.planner-day-summary .requirement-status',card);statusNode.textContent=status.label;statusNode.className=`requirement-status ${status.className}`;box.closest('.daily-task').classList.toggle('done',box.checked);updateRoadmapProgress();});
+$('#generateRoadmapBtn').addEventListener('click',generateRoadmap);$('#regenerateRoadmapBtn').addEventListener('click',()=>{$('#plannerBuilder').style.display='grid';$('#generatedRoadmap').style.display='none';setPlannerMessage('Your saved progress is retained for unchanged task dates and activities. Generate the updated plan when ready.');});$('#recommendConceptsBtn').addEventListener('click',applyRecommendedConcepts);
+$('#roadmapFilters').addEventListener('click',event=>{
+  const button=event.target.closest('[data-roadmap-filter]');
+  if(!button)return;
+  $$('#roadmapFilters [data-roadmap-filter]').forEach(item=>item.classList.toggle('active',item===button));
+  const filter=button.dataset.roadmapFilter;
+  $$('#roadmapList .planner-day-expandable').forEach(card=>{
+    const statusNode=$('.requirement-status',card);
+    const status=statusNode?.textContent||'';
+    let visible=true;
+    if(filter==='completed')visible=status==='Completed';
+    if(filter==='today')visible=status==='Today';
+    if(filter==='upcoming')visible=status==='Upcoming';
+    card.style.display=visible?'block':'none';
+  });
+});
+$('#continueRoadmapBtn').addEventListener('click',()=>{
+  const state=readPlannerState();
+  const today=localDateKey(new Date());
+  const dayIndex=(state.days||[]).findIndex(day=>day.date===today&&!day.tasks.every(task=>task.done));
+  const fallback=(state.days||[]).findIndex(day=>!day.tasks.every(task=>task.done));
+  const index=dayIndex>=0?dayIndex:fallback;
+  if(index<0)return;
+  const card=$$('#roadmapList .planner-day-expandable')[index];
+  if(!card)return;
+  card.open=true;
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+  card.querySelector('.planner-day-summary')?.focus();
+});
+$('#exportRoadmapBtn').addEventListener('click',()=>{
+  $$('#roadmapList .planner-day-expandable').forEach(card=>{card.open=true;});
+  window.print();
+});
+function restorePlannerControls(){const state=readPlannerState(),tomorrow=addDays(new Date(),1);$('#plannerInterviewDate').min=localDateKey(tomorrow);if(state.date){$('#plannerInterviewDate').value=state.date;$('#plannerHours').value=String(state.hours||2);$('#plannerLevel').value=state.level||'Intermediate';$('#plannerDays').value=String(state.studyDays||5);}else{$('#plannerInterviewDate').value='';}if(state.days?.length){$('#plannerBuilder').style.display='none';renderGeneratedRoadmap();}else{$('#plannerBuilder').style.display='grid';}}
+renderConceptSelector();restorePlannerControls();$('#plannerInterviewDate').addEventListener('change',()=>{const date=$('#plannerInterviewDate').value;$('#plannerDateHint').textContent=date?`The last eligible study day will be on or before ${parseLocalDate(date).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}. Rest days stay free.`:'Choose your interview date to calculate available study days.';});
+
+/* =====================================================
+   08. LOCAL REPORT HISTORY AND REPORT DOWNLOAD
+===================================================== */
+function sanitizeStoredAnalysis(data){
+  if(!data||typeof data!=='object')return data;
+  const clean=value=>typeof value==='string'?redactPersonalInformation(value):value;
+  if(typeof data.summary==='string')data.summary=clean(data.summary);
+  for(const field of ['strengths','missing_keywords','improvements'])if(Array.isArray(data[field]))data[field]=data[field].map(item=>typeof item==='string'?clean(item):item);
+  if(Array.isArray(data.requirement_matches))data.requirement_matches=data.requirement_matches.map(item=>({...item,evidence:clean(item.evidence||'')}));
+  if(Array.isArray(data.matched_skills))data.matched_skills=data.matched_skills.map(item=>typeof item==='string'?clean(item):({...item,evidence:clean(item.evidence||'')}));
+  if(Array.isArray(data.skill_gaps))data.skill_gaps=data.skill_gaps.map(item=>typeof item==='string'?clean(item):({...item,reason:clean(item.reason||''),action:clean(item.action||'')}));
+  if(Array.isArray(data.resume_bullet_examples))data.resume_bullet_examples=data.resume_bullet_examples.map(item=>typeof item==='string'?{gap:'Resume improvement',bullet:clean(item)}:{gap:clean(item.gap||''),bullet:clean(item.bullet||'')}).filter(item=>item.bullet);
+  return data;
+}
+function getReports(){
+  try{
+    const reports=JSON.parse(safeStorageGet('careerPilotReports','[]'))||[];
+    const before=JSON.stringify(reports);
+    reports.forEach(record=>{if(record?.analysis)sanitizeStoredAnalysis(record.analysis);});
+    if(JSON.stringify(reports)!==before)safeStorageSet('careerPilotReports',JSON.stringify(reports));
+    return reports;
+  }catch{return [];}
+}
+function saveReport(record){const reports=getReports();reports.unshift(record);safeStorageSet('careerPilotReports',JSON.stringify(reports.slice(0,20)));}
+function renderHistory(){const target=$('#historyList'),reports=getReports();if(!reports.length){target.innerHTML='<div class="panel report-empty"><div class="feature-icon">◷</div><h2>No previous analyses</h2><p>Your completed analysis reports will be saved here so you can revisit them later.</p><button class="button-primary" onclick="navigate(\'analyzer\')">Start your first analysis →</button></div>';return;}target.innerHTML='';reports.forEach(record=>{const data=record.analysis||{},item=document.createElement('article');item.className='history-item';const open=document.createElement('div');open.className='history-open';open.innerHTML=`<div class="history-icon">◇</div><div style="min-width:0"><div class="history-name">Resume analysis report</div><div class="history-date">${escapeHTML(new Date(record.date).toLocaleString())} · Prompt ${escapeHTML(data.prompt_version_label||data.prompt_version||'legacy')}</div><div class="history-summary">${escapeHTML(data.summary||'Career analysis')}</div></div>`;open.addEventListener('click',()=>{latestAnalysis=data;displayReport(data);navigate('report');});const score=document.createElement('div');score.className='history-score';score.innerHTML=`${escapeHTML(data.ats_score??0)} <small>/ 100</small>`;const remove=document.createElement('button');remove.className='history-delete';remove.type='button';remove.title='Delete this report';remove.setAttribute('aria-label','Delete this report');remove.textContent='×';remove.addEventListener('click',()=>{safeStorageSet('careerPilotReports',JSON.stringify(getReports().filter(entry=>entry.id!==record.id)));renderHistory();});item.append(open,score,remove);target.appendChild(item);});}
+$('#clearHistoryBtn').addEventListener('click',()=>{if(!getReports().length)return;if(!confirm('Delete all saved analysis reports from this browser?'))return;safeStorageSet('careerPilotReports','[]');renderHistory();});
+$('#downloadBtn').addEventListener('click',()=>{if(!latestAnalysis)return;const data=latestAnalysis,lines=['CAREERPILOT AI — INTELLIGENCE REPORT','Generated: '+new Date().toLocaleString(),'Prompt version: '+(data.prompt_version_label||data.prompt_version||'Not recorded'),'Model used: '+(data.model_used||'Not recorded'),'','ATS COMPATIBILITY: '+data.ats_score+'/100','Skill coverage: '+data.skill_coverage+'%','Scoring: 75% requirement evidence + 25% resume completeness. Skill coverage awards 1 point per matched requirement and 0.5 per partially matched requirement.','','EXECUTIVE ASSESSMENT',data.summary||'','','STRENGTHS',...(data.strengths||[]).map((item,index)=>`${index+1}. ${item}`),'','MISSING KEYWORDS',...(data.missing_keywords||[]).map(item=>'- '+(typeof item==='string'?item:item?.keyword||item?.skill||'')),'','JOB REQUIREMENT MATCH',...(data.requirement_matches||[]).map(item=>`- ${item.status}: ${item.requirement}${item.evidence?' | Evidence: '+item.evidence:''}`),'','MATCHED SKILLS',...buildSkillSummary(data.requirement_matches||[],data.missing_keywords||[]).matched.map(item=>`- ${item.name}: ${item.evidence||''}`),'','SKILLS OR REQUIREMENTS TO DEVELOP',...buildSkillSummary(data.requirement_matches||[],data.missing_keywords||[]).gaps.map(item=>'- '+item),'','RECOMMENDED IMPROVEMENTS',...(data.improvements||[]).map((item,index)=>`${index+1}. ${item}`),'','HONEST RESUME-BULLET EXAMPLES',...(data.resume_bullet_examples||[]).map(item=>`- ${item.gap}: ${item.bullet}`),'','DISCLAIMER','CareerPilot AI scores are estimates and do not guarantee hiring or ATS outcomes. A keyword mention is not proof of proficiency.'];const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CareerPilot-AI-Report.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+
+/* =====================================================
+   09. INITIALIZE
+===================================================== */
+updateCounters();renderHistory();
+</script>
+</body>
+</html>
