@@ -1,5 +1,5 @@
 const { GoogleGenAI } = require("@google/genai");
-
+const { createClient } = require("@supabase/supabase-js");
 /* =====================================================
    CAREERPILOT LLM CONFIGURATION
    Increment PROMPT_VERSION whenever the instructions,
@@ -355,14 +355,53 @@ Use the demonstrations only as examples of evidence quality and formatting. Do n
 module.exports = async (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res.setHeader("Cache-Control", "no-store");
 
     if (req.method === "OPTIONS") return res.status(200).end();
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-
     try {
-        let body = req.body || {};
+    // Verify the user's Supabase access token
+    const authHeader = req.headers.authorization || "";
+    const token = authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7)
+        : null;
+
+    if (!token) {
+        return res.status(401).json({ error: "Authentication required. Please sign in." });
+    }
+
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+        console.error("Supabase environment variables are missing.");
+        return res.status(500).json({ error: "Authentication service is not configured." });
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+        auth: {
+            autoRefreshToken: false,
+            persistSession: false
+        }
+    });
+
+    const { data: { user }, error: authError } =
+        await supabase.auth.getUser(token);
+
+    if (authError || !user) {
+        return res.status(401).json({ error: "Invalid or expired session. Please sign in again." });
+    }
+
+    let body = req.body || {};
+const response = await fetch('/api/analyze', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`
+    },
+    body: JSON.stringify({ resume, jobDesc })
+});
         if (typeof body === "string") {
             try {
                 body = JSON.parse(body);
