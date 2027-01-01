@@ -9,11 +9,13 @@ export const supabase = createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
 );
-
 export async function signUp(email, password) {
     return await supabase.auth.signUp({
         email,
-        password
+        password,
+        options: {
+            emailRedirectTo: `${window.location.origin}/`
+        }
     });
 }
 
