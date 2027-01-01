@@ -394,14 +394,7 @@ module.exports = async (req, res) => {
     }
 
     let body = req.body || {};
-const response = await fetch('/api/analyze', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`
-    },
-    body: JSON.stringify({ resume, jobDesc })
-});
+
         if (typeof body === "string") {
             try {
                 body = JSON.parse(body);
