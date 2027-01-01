@@ -382,21 +382,85 @@ function showMessage(text,type){const message=$('#message');message.textContent=
 function clearMessage(){const message=$('#message');message.textContent='';message.className='message';}
 function startLoading(){ $('#loading').classList.add('active');analyzeBtn.disabled=true;analyzeBtn.textContent='Analyzing...';const stages=['Reading candidate information...','Comparing job requirements...','Evaluating skills and evidence...','Preparing your intelligence report...'];let index=0,progress=10;$('#loadingText').textContent=stages[0];$('#progressBar').style.width=progress+'%';progressTimer=setInterval(()=>{index=(index+1)%stages.length;progress=Math.min(progress+17,90);$('#loadingText').textContent=stages[index];$('#progressBar').style.width=progress+'%';},2200);}
 function stopLoading(){clearInterval(progressTimer);$('#loading').classList.remove('active');analyzeBtn.disabled=false;analyzeBtn.textContent='Analyze career profile →';$('#progressBar').style.width='10%';}
-analyzeBtn.addEventListener('click',async()=>{clearMessage();const resume=resumeInput.value.trim(),jobDesc=jobInput.value.trim();if(resume.length<50){showMessage('Please provide a complete resume of at least 50 characters.','error');resumeInput.focus();return;}if(jobDesc.length<50){showMessage('Please provide a complete job description of at least 50 characters.','error');jobInput.focus();return;}startLoading();try{let data;try{data=await response.json();}catch{throw new Error('The analysis service returned an unreadable response. Please try again.');}if(!response.ok)throw new Error(data?.error||'Analysis failed.');if(!data||typeof data!=='object')throw new Error('Invalid analysis response.');data.requirement_matches=buildRequirementMatches(resume,jobDesc);data.skill_coverage=calculateSkillCoverage(data.requirement_matches);data.ats_score=calculateAtsCompatibility(data.requirement_matches,resume);data.score_version=2;data.resume_snapshot=redactPersonalInformation(resume).slice(0,20000);stopLoading();latestAnalysis=data;const record={id:Date.now(),date:new Date().toISOString(),analysis:data};saveReport(record);displayReport(data);renderHistory();showMessage('Analysis complete. Your intelligence report is ready.','success');navigate('report');}catch(error){stopLoading();showMessage(error.message||'Something went wrong. Please try again.','error');}});
-const accessToken = await window.getAccessToken();
+analyzeBtn.addEventListener('click', async () => {
+    clearMessage();
 
-if (!accessToken) {
-    throw new Error("Please sign in again to continue.");
-}
+    const resume = resumeInput.value.trim();
+    const jobDesc = jobInput.value.trim();
 
-const response = await fetch('/api/analyze', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`
-    },
-    body: JSON.stringify({ resume, jobDesc })
+    if (resume.length < 50) {
+        showMessage('Please provide a complete resume of at least 50 characters.', 'error');
+        resumeInput.focus();
+        return;
+    }
+
+    if (jobDesc.length < 50) {
+        showMessage('Please provide a complete job description of at least 50 characters.', 'error');
+        jobInput.focus();
+        return;
+    }
+
+    startLoading();
+
+try {
+    const accessToken = await window.getAccessToken();
+
+    if (!accessToken) {
+            throw new Error('Please sign in again to continue.');
+        }
+
+        const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${accessToken}`
+            },
+            body: JSON.stringify({ resume, jobDesc })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error('The analysis service returned an unreadable response. Please try again.');
+        }
+
+        if (!response.ok) {
+            throw new Error(data?.error || 'Analysis failed.');
+        }
+
+        if (!data || typeof data !== 'object') {
+            throw new Error('Invalid analysis response.');
+        }
+
+        data.requirement_matches = buildRequirementMatches(resume, jobDesc);
+        data.skill_coverage = calculateSkillCoverage(data.requirement_matches);
+        data.ats_score = calculateAtsCompatibility(data.requirement_matches, resume);
+        data.score_version = 2;
+        data.resume_snapshot = redactPersonalInformation(resume).slice(0, 20000);
+
+        stopLoading();
+        latestAnalysis = data;
+
+        const record = {
+            id: Date.now(),
+            date: new Date().toISOString(),
+            analysis: data
+        };
+
+        saveReport(record);
+        displayReport(data);
+        renderHistory();
+        showMessage('Analysis complete. Your intelligence report is ready.', 'success');
+        navigate('report');
+
+    } catch (error) {
+        stopLoading();
+        showMessage(error.message || 'Something went wrong. Please try again.', 'error');
+    }
 });
+
 /* =====================================================
    05. REPORT RENDERING AND SKILL-GAP INTELLIGENCE
 ===================================================== */
